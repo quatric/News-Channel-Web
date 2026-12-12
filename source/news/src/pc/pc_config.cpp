@@ -15,6 +15,18 @@
 #include <revolution/sc.h>
 #include <revolution/vi.h>
 
+// The web page asks for a tall (portrait) screen: 608 units wide and this many high; 0 is the
+// console's 456-line screen. The page sets NEWSCHANNEL_PORTRAIT_HEIGHT (web/args-newschannel.js).
+int PCPortraitHeight(void) {
+    static int height = -1;
+    if (height < 0) {
+        const char* env = std::getenv("NEWSCHANNEL_PORTRAIT_HEIGHT");
+        int v = env != nullptr ? std::atoi(env) : 0;
+        height = v >= 600 && v <= 2000 ? v : 0;
+    }
+    return height;
+}
+
 namespace {
 
 struct Name {

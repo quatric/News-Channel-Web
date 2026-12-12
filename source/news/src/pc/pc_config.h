@@ -71,6 +71,7 @@ struct PCConfig {
 
 // The configuration (loaded from the file and the environment on first use).
 PCConfig* PCGetConfig();
+int PCPortraitHeight(void); // 0: the console's 456-line screen
 
 // Set one key from text, as in the config file. Returns false if the key or
 // the value is not understood.

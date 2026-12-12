@@ -69,8 +69,9 @@ u32 NumXfbLines(u32 efbHeight, u32 iScale) {
             realHeight++;
         }
     }
-    if (realHeight > 1024) {
-        realHeight = 1024;
+    // shortcut: the hardware stops at 1024 lines; the portrait screen needs more (web build), so 4096.
+    if (realHeight > 4096) {
+        realHeight = 4096;
     }
     return realHeight;
 }
@@ -1219,8 +1220,8 @@ void GXSetCopyClamp(GXFBClamp) {}
 void GXClearBoundingBox(void) {}
 
 static void SendCopySource(const PCGXCopyRect& rect) {
-    PCGXLoadBP((PC_BP_EFB_SRC_TL << 24) | (rect.left & 0x3FFu) | ((rect.top & 0x3FFu) << 10));
-    PCGXLoadBP((PC_BP_EFB_SRC_SIZE << 24) | ((rect.width - 1u) & 0x3FF) | (((rect.height - 1u) & 0x3FF) << 10));
+    PCGXLoadBP((PC_BP_EFB_SRC_TL << 24) | (rect.left & 0x3FFu) | ((rect.top & 0xFFFu) << 10)); // shortcut: 12 bits for the rows, not 10, so the web portrait screen (over 1024 lines) fits
+    PCGXLoadBP((PC_BP_EFB_SRC_SIZE << 24) | ((rect.width - 1u) & 0x3FF) | (((rect.height - 1u) & 0xFFF) << 10));
 }
 
 // The EFB (the display copy source) becomes the picture of the XFB `dest`.

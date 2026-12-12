@@ -138,6 +138,8 @@ void ResetCallback();
 static void* AllocForWPAD(u32 size);
 static u8 FreeForWPAD(void* ptr);
 void ChangeScene(s32 id);
+s32 gScreenHeight = 456;
+
 void SetVideoMode(bool progressive, bool widescreen, bool narrow);
 void SetRenderMode(GXRenderModeObj* rm);
 
@@ -260,7 +262,12 @@ void SystemInit() {
     PPCMthid4(PPCMfhid4() & ~0x60000000);
     lyt::LytInit();
     gRandSeed = OSGetTime();
-    gFadeTex = MEMAllocFromExpHeapEx(gSubHeap, 0xB4000, 32);
+    // The fade copies the whole frame (RGB565): more than the console's 640 x 576 on a tall screen.
+    u32 fadeSize = 0xB4000;
+    if (PCPortraitHeight() != 0) {
+        fadeSize = (u32)PCPortraitHeight() * 640 * 2;
+    }
+    gFadeTex = MEMAllocFromExpHeapEx(gSubHeap, fadeSize, 32);
     gFadeType = 0;
     gPointerEffect = new (gMainHeap) PointerEffect();
     gPointerEffect->Reset();
@@ -317,7 +324,7 @@ void SystemCalc() {
     rect.left = 0.0f;
     rect.top = 0.0f;
     rect.right = GetScreenWidth();
-    rect.bottom = 456.0f;
+    rect.bottom = (f32)gScreenHeight; // the pointer reaches the whole screen; its y is in the picture's 0..456 coordinates
 
     for (s32 i = 0; i < 4; i++) {
         u32 prevHold = gHold[i];
@@ -557,6 +564,8 @@ void SystemCalc() {
     gFrameCount++;
 }
 
+void Draw2D_FillSurround();
+
 void SystemDraw() {
     if (gRenderMode.field_rendering) {
         GXSetViewportJitter(0.0f, 0.0f, gRenderMode.fbWidth, gRenderMode.efbHeight, 0.0f, 1.0f,
@@ -566,6 +575,8 @@ void SystemDraw() {
     }
     GXInvalidateVtxCache();
     GXInvalidateTexAll();
+
+    Draw2D_FillSurround();
 
     if (!gFadeBusy || gFadeIn || gFadeCapture) {
         switch (gSceneId) {
@@ -592,7 +603,8 @@ void SystemDraw() {
         f32 s = math::SinRad(1.5708f * gFadeTimer / gFadeFrames);
         u8 alpha = 255.0f * s;
         f32 w = GetScreenWidth();
-        f32 h = 456.0f;
+        f32 y0 = GetScreenTop(); // the fade covers the whole screen, a tall one too
+        f32 h = GetScreenBottom();
         if (gFadeIn || gFadeCapture) {
             GXDrawDone();
             GXSetTexCopySrc(0, 0, gRenderMode.fbWidth, gRenderMode.efbHeight);
@@ -610,7 +622,7 @@ void SystemDraw() {
         GXLoadPosMtxImm(m, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
         f32 sw = GetScreenWidth();
-        C_MTXOrtho(proj, 0.0f, 456.0f, 0.0f, sw, -100.0f, 100.0f);
+        C_MTXOrtho(proj, GetScreenTop(), GetScreenBottom(), 0.0f, sw, -100.0f, 100.0f);
         GXSetProjection(proj, GX_ORTHOGRAPHIC);
         Draw2D_SetupGX();
         GXSetZMode(GX_FALSE, GX_LEQUAL, GX_FALSE);
@@ -624,9 +636,9 @@ void SystemDraw() {
             GXSetTevColor(GX_TEVREG0, (GXColor)ut::Color(0));
             GXSetTevColor(GX_TEVREG1, (GXColor){0, 0, 0, alpha});
             GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-            GXPosition3f32(0.0f, 0.0f, 0.0f);
+            GXPosition3f32(0.0f, y0, 0.0f);
             GXTexCoord2f32(0.0f, 0.0f);
-            GXPosition3f32(w, 0.0f, 0.0f);
+            GXPosition3f32(w, y0, 0.0f);
             GXTexCoord2f32(1.0f, 0.0f);
             GXPosition3f32(w, h, 0.0f);
             GXTexCoord2f32(1.0f, 1.0f);
@@ -639,9 +651,9 @@ void SystemDraw() {
             GXLoadTexObj(&tex, GX_TEXMAP0);
             GXSetTevColor(GX_TEVREG0, (GXColor){alpha, alpha, alpha, 255});
             GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-            GXPosition3f32(0.0f, 0.0f, 0.0f);
+            GXPosition3f32(0.0f, y0, 0.0f);
             GXTexCoord2f32(0.0f, 0.0f);
-            GXPosition3f32(w, 0.0f, 0.0f);
+            GXPosition3f32(w, y0, 0.0f);
             GXTexCoord2f32(1.0f, 0.0f);
             GXPosition3f32(w, h, 0.0f);
             GXTexCoord2f32(1.0f, 1.0f);
@@ -662,9 +674,9 @@ void SystemDraw() {
             GXLoadTexObj(&tex, GX_TEXMAP0);
             GXSetTevColor(GX_TEVREG0, (GXColor){alpha, alpha, alpha, 255});
             GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-            GXPosition3f32(0.0f, 0.0f, 0.0f);
+            GXPosition3f32(0.0f, y0, 0.0f);
             GXTexCoord2f32(s, s);
-            GXPosition3f32(w, 0.0f, 0.0f);
+            GXPosition3f32(w, y0, 0.0f);
             GXTexCoord2f32(1.0f - s, s);
             GXPosition3f32(w, h, 0.0f);
             GXTexCoord2f32(1.0f - s, 1.0f - s);
@@ -784,8 +796,34 @@ void Draw2D_SetupGX() {
     GXSetAlphaUpdate(GX_FALSE);
     GXSetCullMode(GX_CULL_NONE);
     GXSetClipMode(GX_CLIP_ENABLE);
-    GXSetScissor(0, 0, gRenderMode.fbWidth, gRenderMode.efbHeight);
+    // On a tall screen the screens draw into the 456-line picture in the middle, as they were made to.
+    GXSetScissor(0, (u32)GetScreenInset(), gRenderMode.fbWidth, (u32)(gRenderMode.efbHeight - 2 * (u32)GetScreenInset()));
     GXSetViewport(0.0f, 0.0f, (s32)gRenderMode.fbWidth, (s32)gRenderMode.efbHeight, 0.0f, 1.0f);
+}
+
+// A tall screen: the paper of the common texture, mirrored upwards and downwards from the picture's edges,
+// fills what is around the picture.
+void Draw2D_FillSurround() {
+    if (PCPortraitHeight() == 0 || gCommonTpl == NULL) {
+        return;
+    }
+    GXSetScissor(0, 0, gRenderMode.fbWidth, gRenderMode.efbHeight);
+    Draw2D_SetupGX();
+    GXSetScissor(0, 0, gRenderMode.fbWidth, gRenderMode.efbHeight);
+    Draw2D_SetOrtho();
+    GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE); // paper only: the 3D globe must draw over it
+    GXSetTevColor(GX_TEVREG0, ut::Color(255, 255, 255, 255));
+    f32 w = TPLGet(gCommonTpl, 0)->textureHeader->width;
+    f32 h = TPLGet(gCommonTpl, 0)->textureHeader->height;
+    f32 x = GetScreenWidth() - w;
+    for (int k = 0; k * h < GetScreenInset() + h; k++) {
+        bool flip = (k % 2) == 0;
+        // above: tile k covers [-(k+1)h, -kh]; below: [456 + kh, 456 + (k+1)h]
+        Vec up = {x, flip ? -(f32)k * h : -(f32)(k + 1) * h, 0.0f};
+        Vec down = {x, flip ? 456.0f + (k + 1) * h : 456.0f + k * h, 0.0f};
+        Draw2D_Tex(gCommonTpl, 0, &up, 1.0f, flip ? -1.0f : 1.0f);
+        Draw2D_Tex(gCommonTpl, 0, &down, 1.0f, flip ? -1.0f : 1.0f);
+    }
 }
 
 void Draw2D_SetOrtho() {
@@ -795,7 +833,7 @@ void Draw2D_SetOrtho() {
     GXSetCurrentMtx(GX_PNMTX0);
     Mtx44 proj;
     f32 w = GetScreenWidth();
-    C_MTXOrtho(proj, 0.0f, 456.0f, 0.0f, w, -100.0f, 100.0f);
+    C_MTXOrtho(proj, GetScreenTop(), GetScreenBottom(), 0.0f, w, -100.0f, 100.0f);
     GXSetProjection(proj, GX_ORTHOGRAPHIC);
 }
 
@@ -954,10 +992,17 @@ void SetVideoMode(bool progressive, bool widescreen, bool narrow) {
     u16 maxH;
 
     gProgressive = progressive;
+    // Portrait (web build): a screen 608 units wide and PCPortraitHeight() high, in the 4:3 layout.
+    const s32 portraitHeight = PCPortraitHeight();
+    if (portraitHeight != 0) {
+        widescreen = false;
+        narrow = true;
+    }
+    gScreenHeight = portraitHeight != 0 ? portraitHeight : 456;
     gWidescreen = widescreen;
     bool small = narrow && !widescreen;
     rm.fbWidth = small ? 608 : 640;
-    rm.efbHeight = 456;
+    rm.efbHeight = gScreenHeight;
 
     switch (VIGetTvFormat()) {
     case VI_NTSC:
@@ -992,13 +1037,19 @@ void SetVideoMode(bool progressive, bool widescreen, bool narrow) {
         }
     } else {
         if (narrow) {
-            rm.xfbHeight = 456;
+            rm.xfbHeight = gScreenHeight;
             rm.viWidth = 640;
         } else {
-            rm.xfbHeight = 456;
+            rm.xfbHeight = gScreenHeight;
             rm.viWidth = widescreen ? 686 : 670;
         }
         rm.viHeight = rm.xfbHeight;
+    }
+    if (portraitHeight != 0) {
+        rm.xfbHeight = portraitHeight; // one XFB line per unit: no vertical scaling
+        rm.viWidth = 640;
+        rm.viHeight = portraitHeight;
+        maxH = portraitHeight;
     }
     rm.viXOrigin = (maxW - rm.viWidth) / 2;
     rm.viYOrigin = (maxH - rm.viHeight) / 2;
@@ -1140,7 +1191,7 @@ static inline f32 GetXScale(u16 fbWidth) {
 void Draw2D_SetScissor(u32 x, u32 y, u32 width, u32 height) {
     u32 sx = x / GetXScale(gRenderMode.fbWidth);
     u32 sw = width / GetXScale(gRenderMode.fbWidth);
-    GXSetScissor(sx, y, sw, height);
+    GXSetScissor(sx, y + (u32)GetScreenInset(), sw, height); // the 456-line picture is in the middle of a tall screen
 }
 
 void StartFade(s32 type, s32 frames, s32 nextType, s32 nextFrames) {

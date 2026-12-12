@@ -138,6 +138,7 @@ void Layout::Draw() {
     }
 
     ut::Rect rect = mLayout->GetLayoutRect();
+    StretchLayoutY(rect.top, rect.bottom);
     C_MTXOrtho(projMtx, rect.top, rect.bottom, rect.left, rect.right, near, far);
     GXSetProjection(projMtx, GX_ORTHOGRAPHIC);
     GXSetNumChans(1);

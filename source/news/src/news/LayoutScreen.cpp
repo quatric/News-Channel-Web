@@ -719,8 +719,11 @@ void LayoutScreen::Draw() {
         far = -far;
     }
 
-    C_MTXOrtho(projMtx, mLayout->GetLayoutRect().top, mLayout->GetLayoutRect().bottom,
-               mLayout->GetLayoutRect().left, mLayout->GetLayoutRect().right, near, far);
+    f32 layoutTop = mLayout->GetLayoutRect().top;
+    f32 layoutBottom = mLayout->GetLayoutRect().bottom;
+    StretchLayoutY(layoutTop, layoutBottom);
+    C_MTXOrtho(projMtx, layoutTop, layoutBottom, mLayout->GetLayoutRect().left, mLayout->GetLayoutRect().right,
+               near, far);
     GXSetProjection(projMtx, GX_ORTHOGRAPHIC);
     GXSetNumChans(1);
     GXSetCullMode(GX_CULL_NONE);

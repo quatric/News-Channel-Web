@@ -45,8 +45,39 @@ inline s32 GetScreenWidth() {
     return gWidescreen ? 832 : 608;
 }
 
+// The picture is 456 lines high. The web build's portrait screen (a phone held upright) is taller: the 456
+// lines stay in the middle (coordinates 0..456, so everything the game places and tests keeps its meaning) and
+// GetScreenInset() more lines show above and below, for backgrounds, bars and the globe to fill.
+extern s32 gScreenHeight;
+int PCPortraitHeight(void); // 0 on the console's 456-line screen (src/pc/pc_config.cpp)
+
 inline f32 GetScreenHeight() {
     return 456.0f;
+}
+
+inline f32 GetScreenInset() {
+    return 0.5f * (f32)(gScreenHeight - 456);
+}
+
+inline f32 GetScreenTop() {
+    return -GetScreenInset();
+}
+
+inline f32 GetScreenBottom() {
+    return 456.0f + GetScreenInset();
+}
+
+// A full-screen layout is authored for the 456-line picture; on a tall screen its projection reaches as far
+// beyond the picture as the screen does, so one layout unit stays one pixel.
+inline void StretchLayoutY(f32& top, f32& bottom) {
+    f32 d = GetScreenInset();
+    if (top < bottom) {
+        top -= d;
+        bottom += d;
+    } else {
+        top += d;
+        bottom -= d;
+    }
 }
 
 inline s32 GetContentRight() {

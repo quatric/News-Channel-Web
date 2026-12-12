@@ -867,7 +867,7 @@ void NewsScene::DrawOverlay() {
         Draw2D_SetOrtho();
         GXSetTevColor(GX_TEVREG0, mLogoColor);
         Draw2D_Tex(gCommonTpl, sLogoIndex[gLanguage], &mLogoPos, 1.0f, 1.0f);
-        sPointerEffect->Draw(mLogoColor.a, gRenderMode.efbHeight);
+        sPointerEffect->Draw(mLogoColor.a, (u32)GetScreenHeight());
     }
 }
 

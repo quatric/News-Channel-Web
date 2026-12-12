@@ -184,7 +184,7 @@ void PointerEffect::Draw() {
     math::MTX34 view;
     Mtx44 proj;
     f32 width = GetScreenWidth();
-    C_MTXOrtho(proj, 456.0f, 0.0f, 0.0f, width, -100.0f, 100.0f);
+    C_MTXOrtho(proj, GetScreenBottom(), GetScreenTop(), 0.0f, width, -100.0f, 100.0f); // y up, over the whole tall screen
     GXSetProjection(proj, GX_ORTHOGRAPHIC);
     Draw2D_SetupGX();
 

@@ -32,10 +32,17 @@ const u32 kMEM1ArenaLo = 0x0036C6E0u;
 const u32 kMEM1ArenaHi = 0x01800000u;
 
 const u32 kMEM2Address = 0x90000000u;
+#ifdef __EMSCRIPTEN__
+// shortcut: 32 MB more than the console has, for the tall screen's larger frame buffers; no web page needs it trimmed.
+const u32 kMEM2Size = 0x06000000u;
+const u32 kMEM2ArenaLo = 0x00000800u;
+const u32 kMEM2ArenaHi = 0x053E0000u;
+#else
 const u32 kMEM2Size = 0x04000000u;
 // What IOS leaves to the program: it keeps the top of MEM2 for itself.
 const u32 kMEM2ArenaLo = 0x00000800u;
 const u32 kMEM2ArenaHi = 0x033E0000u;
+#endif
 
 pthread_once_t sOnce = PTHREAD_ONCE_INIT;
 

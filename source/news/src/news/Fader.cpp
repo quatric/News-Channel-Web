@@ -12,16 +12,16 @@ Fader::Fader(ut::Color color) : mColor(color), mState(NULL) {
     mSpeed = 0.0f;
 
     mQuad[0].x = 0.0f;
-    mQuad[0].y = 0.0f;
+    mQuad[0].y = GetScreenTop();
     mQuad[0].z = 0.0f;
     mQuad[1].x = 0.0f;
-    mQuad[1].y = GetScreenHeight();
+    mQuad[1].y = GetScreenBottom();
     mQuad[1].z = 0.0f;
     mQuad[2].x = GetScreenWidth();
-    mQuad[2].y = GetScreenHeight();
+    mQuad[2].y = GetScreenBottom();
     mQuad[2].z = 0.0f;
     mQuad[3].x = GetScreenWidth();
-    mQuad[3].y = 0.0f;
+    mQuad[3].y = GetScreenTop();
     mQuad[3].z = 0.0f;
 
     for (s32 i = 0; i < 4; i++) {
@@ -45,9 +45,11 @@ void Fader::Draw() {
 }
 
 void Fader::Calc() {
-    mQuad[1].y = GetScreenHeight();
+    mQuad[0].y = GetScreenTop();
+    mQuad[3].y = GetScreenTop();
+    mQuad[1].y = GetScreenBottom();
     mQuad[2].x = GetScreenWidth();
-    mQuad[2].y = GetScreenHeight();
+    mQuad[2].y = GetScreenBottom();
     mQuad[3].x = GetScreenWidth();
 
     if (mState) {

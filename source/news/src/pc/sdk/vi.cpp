@@ -318,6 +318,13 @@ void PCVIGetPictureRect(int* x, int* y, int* width, int* height) {
     } else if (s.window != nullptr) {
         SDL_GetWindowSize(s.window, &w, &h);
     }
+    if (PCPortraitHeight() != 0) { // the tall screen is the whole window
+        *x = 0;
+        *y = 0;
+        *width = w;
+        *height = h;
+        return;
+    }
     // Largest 4:3 or 16:9 rectangle that fits, centred.
     int num = Wide() ? 16 : 4;
     int den = Wide() ? 9 : 3;

@@ -330,7 +330,7 @@ void HomeMenu::Draw() {
         Mtx mtx;
         Mtx44 proj;
         PSMTXIdentity(mtx);
-        C_MTXOrtho(proj, 228.0f, -228.0f, 0.5f * -GetScreenWidth(), 0.5f * GetScreenWidth(), 0.0f,
+        C_MTXOrtho(proj, 228.0f + GetScreenInset(), -228.0f - GetScreenInset(), 0.5f * -GetScreenWidth(), 0.5f * GetScreenWidth(), 0.0f,
                    500.0f);
         GXLoadPosMtxImm(mtx, GX_PNMTX1);
         GXSetProjection(proj, GX_ORTHOGRAPHIC);

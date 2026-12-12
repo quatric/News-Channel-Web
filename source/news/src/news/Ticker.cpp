@@ -147,7 +147,7 @@ void Ticker::Draw(const math::VEC2& pos, const f32& offsetX, const f32& scale, c
     GXSetTevColor(GX_TEVREG0, white);
     Draw2D_Icon(mArticle->GetCategoryIcon(), &textPos, s, s, 0x100);
 
-    Draw2D_SetScissor(textPos.x, 0, mClipWidth - margin, gRenderMode.efbHeight);
+    Draw2D_SetScissor(textPos.x, 0, mClipWidth - margin, (u32)GetScreenHeight());
     textPos.x += mScrollPos;
     textPos.y = centerY - 0.5f * mWriter->GetFontHeight();
     mWriter->SetupGX();

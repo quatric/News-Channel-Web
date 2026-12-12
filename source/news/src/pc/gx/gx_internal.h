@@ -329,7 +329,11 @@ void PCGXSetDrawHook(PCGXDrawHook hook);
 // The EFB is 640 x 528 on every console; the render mode only selects how
 // much of it is used. These are EFB pixels, the unit of the API. The OpenGL
 // render target can have more pixels than that (PCGXEfbInfo, below).
-enum { PC_GX_EFB_WIDTH = 640, PC_GX_EFB_HEIGHT = 528 };
+enum { PC_GX_EFB_WIDTH = 640 };
+// 528 on every console. The web build's portrait screen is taller, so the height is a variable, set
+// from the page's portrait request when the program starts.
+extern int gPCGXEfbHeight;
+#define PC_GX_EFB_HEIGHT (gPCGXEfbHeight)
 
 // Viewport of the hardware in EFB pixels (y down), from the XF registers and
 // the scissor offset.

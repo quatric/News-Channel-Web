@@ -22,7 +22,7 @@ Camera::Camera(g3d::Camera camera)
       mDir(0.0f, 0.0f, 0.0f),
       mResetting(false),
       mFovy(5.0f),
-      mAspect(GetScreenWidth() / 456.0f),
+      mAspect(GetScreenWidth() / (f32)gScreenHeight),
       mNear(0.1f),
       mFar(200.0f),
       mDistance(100.0f),

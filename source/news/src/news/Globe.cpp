@@ -145,7 +145,7 @@ void Globe::Init(const math::VEC3* rot, s32 zoom) {
 
     g3d::Camera camera = mScnRoot->GetCamera(1);
     camera.Init(gRenderMode.fbWidth, gRenderMode.efbHeight, gRenderMode.fbWidth,
-                gRenderMode.xfbHeight, GetScreenWidth(), 456);
+                gRenderMode.xfbHeight, GetScreenWidth(), gScreenHeight);
     f32 far = mCamera->mFar;
     f32 near = mCamera->mNear;
     f32 aspect = mCamera->mAspect;

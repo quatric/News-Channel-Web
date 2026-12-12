@@ -44,7 +44,7 @@ PCGXDrawHook sDrawHook;
 // coordinates are relative to: the EFB's 640 x 528, or a fraction more when
 // the EFB is scaled and its size was rounded up (PCGXRenderGetEfbExtent()).
 // Set for each primitive.
-f32 sEfbWidth = PC_GX_EFB_WIDTH, sEfbHeight = PC_GX_EFB_HEIGHT;
+f32 sEfbWidth = PC_GX_EFB_WIDTH, sEfbHeight = 528; // PCGXRenderGetEfbExtent() sets it before drawing
 
 // Scratch buffers, grown as needed and kept.
 PCGXOutVertex* sOut;

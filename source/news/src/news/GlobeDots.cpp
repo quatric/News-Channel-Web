@@ -115,7 +115,7 @@ void GlobeDots::Draw() {
     camera->mCamera.GetCameraMtx(&view);
     math::MTX44 proj;
     camera->mCamera.GetProjectionMtx(&proj);
-    f32 aspect = (f32)GetScreenWidth() / 456.0f;
+    f32 aspect = (f32)GetScreenWidth() / (f32)gScreenHeight;
     C_MTXPerspective(proj, 40.0f, aspect, 1.0f, 1000.0f);
     view._23 = view._13 = view._03 = 0.0f;
     GXLoadPosMtxImm(view, GX_PNMTX0);

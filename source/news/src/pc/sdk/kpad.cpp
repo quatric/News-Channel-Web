@@ -19,6 +19,7 @@
 #include <revolution/gx.h>
 #include <revolution/sc.h>
 
+#include "pc_config.h"
 #include "pc_input.h"
 #include "pc_video.h"
 
@@ -79,9 +80,10 @@ void EnsureInit() {
 void PointerToSensor(f32 nx, f32 ny, Vec2* pos) {
     const f32 kProjection = 1.2f;
     const f32 kPixelAspect = 0.908f;
-    const f32 kHalfHeight = 228.0f;
+    const f32 kHalfHeight = PCPortraitHeight() != 0 ? 0.5f * PCPortraitHeight() : 228.0f; // the game's screen
 
-    bool wide = SCGetAspectRatio() == SC_ASPECT_RATIO_16x9;
+    // (the portrait screen is always the narrow one, whatever the console's aspect setting says)
+    bool wide = PCPortraitHeight() == 0 && SCGetAspectRatio() == SC_ASPECT_RATIO_16x9;
     f32 halfWidth = wide ? 416.0f : 304.0f;
     f32 zoom = wide ? 7.0f / 6.0f : 1.0f;
 
