@@ -796,13 +796,11 @@ void Draw2D_SetupGX() {
     GXSetAlphaUpdate(GX_FALSE);
     GXSetCullMode(GX_CULL_NONE);
     GXSetClipMode(GX_CLIP_ENABLE);
-    // On a tall screen the screens draw into the 456-line picture in the middle, as they were made to.
-    GXSetScissor(0, (u32)GetScreenInset(), gRenderMode.fbWidth, (u32)(gRenderMode.efbHeight - 2 * (u32)GetScreenInset()));
+    GXSetScissor(0, 0, gRenderMode.fbWidth, gRenderMode.efbHeight);
     GXSetViewport(0.0f, 0.0f, (s32)gRenderMode.fbWidth, (s32)gRenderMode.efbHeight, 0.0f, 1.0f);
 }
 
-// A tall screen: the paper of the common texture, mirrored upwards and downwards from the picture's edges,
-// fills what is around the picture.
+// A tall screen: the paper of the common texture behind everything, for the screens that draw none of their own.
 void Draw2D_FillSurround() {
     if (PCPortraitHeight() == 0 || gCommonTpl == NULL) {
         return;
@@ -814,16 +812,8 @@ void Draw2D_FillSurround() {
     GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE); // paper only: the 3D globe must draw over it
     GXSetTevColor(GX_TEVREG0, ut::Color(255, 255, 255, 255));
     f32 w = TPLGet(gCommonTpl, 0)->textureHeader->width;
-    f32 h = TPLGet(gCommonTpl, 0)->textureHeader->height;
-    f32 x = GetScreenWidth() - w;
-    for (int k = 0; k * h < GetScreenInset() + h; k++) {
-        bool flip = (k % 2) == 0;
-        // above: tile k covers [-(k+1)h, -kh]; below: [456 + kh, 456 + (k+1)h]
-        Vec up = {x, flip ? -(f32)k * h : -(f32)(k + 1) * h, 0.0f};
-        Vec down = {x, flip ? 456.0f + (k + 1) * h : 456.0f + k * h, 0.0f};
-        Draw2D_Tex(gCommonTpl, 0, &up, 1.0f, flip ? -1.0f : 1.0f);
-        Draw2D_Tex(gCommonTpl, 0, &down, 1.0f, flip ? -1.0f : 1.0f);
-    }
+    Vec pos = {GetScreenWidth() - w, 0.0f, 0.0f};
+    Draw2D_Tex(gCommonTpl, 0, &pos, 1.0f, 1.0f); // (stretched over the whole screen by Draw2D_Tex)
 }
 
 void Draw2D_SetOrtho() {
@@ -1104,6 +1094,11 @@ void Draw2D_Tex(TPLPalette* tpl, u32 index, const Vec* pos, f32 scaleX, f32 scal
     f32 y0 = pos->y;
     f32 x1 = pos->x + scaleX * TPLGet(tpl, index)->textureHeader->width;
     f32 y1 = pos->y + scaleY * TPLGet(tpl, index)->textureHeader->height;
+    if (tpl == gCommonTpl && index == 0 && GetScreenInset() > 0.0f) {
+        // the paper behind every screen: on a tall screen it is stretched over the whole of it
+        y0 = GetScreenTop();
+        y1 = GetScreenBottom();
+    }
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     GXPosition3f32(x0, y0, pos->z);
     GXTexCoord2f32(0.0f, 0.0f);
@@ -1191,6 +1186,10 @@ static inline f32 GetXScale(u16 fbWidth) {
 void Draw2D_SetScissor(u32 x, u32 y, u32 width, u32 height) {
     u32 sx = x / GetXScale(gRenderMode.fbWidth);
     u32 sw = width / GetXScale(gRenderMode.fbWidth);
+    if (y == 0 && height == 456 && GetScreenInset() > 0.0f) { // a whole screen: all of a tall one
+        GXSetScissor(sx, 0, sw, gRenderMode.efbHeight);
+        return;
+    }
     GXSetScissor(sx, y + (u32)GetScreenInset(), sw, height); // the 456-line picture is in the middle of a tall screen
 }
 

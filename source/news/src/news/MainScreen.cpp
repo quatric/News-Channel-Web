@@ -579,8 +579,13 @@ void MainScreen::Draw() {
     }
 }
 
+// The article starts at the top of a tall screen (123 lines down the 456-line picture on a normal one).
+static inline f32 kArticleTop() {
+    return 123.0f - GetScreenInset();
+}
+
 inline void MainScreen::DrawGlobeInline() {
-    math::VEC2 pos(mUnk16C.x, 123.0f + mUnk224);
+    math::VEC2 pos(mUnk16C.x, kArticleTop() + mUnk224);
     Draw2D_SetScissor(0, 0, mScreenRect.right, 456);
     f32 scale = 1.0f + 0.05f * math::SinRad(1.5707964f * (mUnk350 / 8.0f));
     f32 alpha = mUnk244;
@@ -855,7 +860,7 @@ void MainScreen::DrawCursor() {
     ut::Rect r0(0.0f, 0.0f, 0.0f, 0.0f);
     ut::Rect r1(0.0f, 0.0f, 0.0f, 0.0f);
     f32 scale = 1.0f + 0.05f * math::SinRad(1.5707964f * (mUnk350 / 8.0f));
-    if (Article_GetPictureRect(&r0, mUnk16C.x, 123.0f + mUnk224, scale) &&
+    if (Article_GetPictureRect(&r0, mUnk16C.x, kArticleTop() + mUnk224, scale) &&
         Article_GetZoomedPictureRect(&r1))
     {
         Article_DrawZoomedPicture(r0, r1, s);
@@ -1367,7 +1372,7 @@ inline void MainScreen::ScrollArticle() {
         mUnk228 = mUnk224 = min;
     }
     Article_ClampScroll();
-    math::VEC2 pos(mUnk16C.x, 123.0f + mUnk224);
+    math::VEC2 pos(mUnk16C.x, kArticleTop() + mUnk224);
     Article_Layout(&pos, delta);
 }
 
@@ -1477,7 +1482,7 @@ void MainScreen::State16960(s32* arg) {
                     math::VEC2 origin;
                     f32 dy = list->mScroll - mUnk224;
                     math::VEC2 thumbPos = ticker->GetThumbPos();
-                    math::VEC2 pos(mUnk16C.x, 123.0f + mUnk224);
+                    math::VEC2 pos(mUnk16C.x, kArticleTop() + mUnk224);
                     dy -= 40.0f;
                     ticker->GetOrigin(origin);
                     origin.y += dy;
@@ -1789,7 +1794,7 @@ void MainScreen::State17E6C(s32* arg) {
             // first member in the object's slot and the second in a separate word at the
             // bottom of the frame, which MWCC does for an 8-byte class without a destructor.
             // Which such type the original used is not known; lyt::Size is the NW4R one.
-            nw4r::lyt::Size ofs(item->GetPos().x - mUnk16C.x, item->GetPos().y - (123.0f + mUnk224));
+            nw4r::lyt::Size ofs(item->GetPos().x - mUnk16C.x, item->GetPos().y - (kArticleTop() + mUnk224));
             mUnk280 = mUnk284 = mFadeRect.left = mFadeRect.right = item->GetPos().x;
             mUnk288 = mUnk28C = mFadeRect.top = mFadeRect.bottom = item->GetPos().y;
             mUnk2BF = true;
@@ -2226,7 +2231,7 @@ void MainScreen::State195B8(s32* arg) {
                         f32 y = gCursorY[i][0];
                         bool hit = false;
                         ut::Rect rect(0.0f, 0.0f, 0.0f, 0.0f);
-                        if (Article_GetPictureRect(&rect, mUnk16C.x, 123.0f + mUnk224, 1.0f)) {
+                        if (Article_GetPictureRect(&rect, mUnk16C.x, kArticleTop() + mUnk224, 1.0f)) {
                             f32 x = gCursorX[i][0];
                             if (gHoverButtons[i] == 0 && x >= rect.left && x < rect.right &&
                                 y >= rect.top && y < rect.bottom)
@@ -2350,7 +2355,7 @@ void MainScreen::State1A750(s32* arg) {
     default: {
         mUnk16C.x = Article_IsBodyScrolling() ? mUnk164.x + GetSideMargin() : mUnk164.x + GetSideMargin();
         GlobePin* item = mRelated;
-        math::VEC2 ofs(item->GetPos().x - mUnk16C.x, item->GetPos().y - (123.0f + mUnk224));
+        math::VEC2 ofs(item->GetPos().x - mUnk16C.x, item->GetPos().y - (kArticleTop() + mUnk224));
         mUnk244 -= 1.0f / 12.0f;
         if (mUnk244 < 0.0f) {
             mUnk244 = 0.0f;

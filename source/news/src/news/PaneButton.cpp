@@ -174,6 +174,12 @@ PaneButton::PaneButton(lyt::Pane* pane, const lyt::DrawInfo* drawInfo, PaneButto
     }
 
     mBasePos = mPane->GetTranslate();
+    // On a tall screen the bars along the top and the bottom of a layout go out to the edges of the screen
+    // (the rest stays in the 456-line picture in the middle); their hit area goes with them.
+    if (GetScreenInset() > 0.0f && (mBasePos.y > 150.0f || mBasePos.y < -150.0f)) {
+        mBasePos.y += mBasePos.y > 0.0f ? GetScreenInset() : -GetScreenInset();
+        mPane->SetTranslate(mBasePos);
+    }
     mRect = rectPane->GetPaneRect(*mDrawInfo);
     mRect.left += mBasePos.x;
     mRect.right += mBasePos.x;

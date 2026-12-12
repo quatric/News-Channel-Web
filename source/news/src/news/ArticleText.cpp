@@ -620,7 +620,7 @@ void ArticleText::Update(const math::VEC2* pos, bool clip, f32 scroll) {
 
     f32 height = mFont->GetHeight();
     TextChar* c = mChars;
-    f32 bottom = clip ? 398.0f : 456.0f;
+    f32 bottom = clip ? 398.0f : 456.0f + GetScreenInset();
 
     Ease(&mPicPos, &mPicTarget, 0.2f, 100.0f, 0.01f);
     Ease(&mPicScale, mPicTargetScale, 0.2f, 1.0f, 0.005f);
@@ -635,7 +635,7 @@ void ArticleText::Update(const math::VEC2* pos, bool clip, f32 scroll) {
         c->Update(pos, &mRevealRate);
         f32 top = pos->y + c->mPos.y;
         f32 lineBottom = top + mLineHeight;
-        if (i < mFirstVisible && lineBottom >= 0.0f) {
+        if (i < mFirstVisible && lineBottom >= -GetScreenInset()) {
             mFirstVisible = i;
         }
         if (top < bottom) {
