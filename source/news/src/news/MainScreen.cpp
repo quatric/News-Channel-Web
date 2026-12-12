@@ -20,6 +20,10 @@
 #include <string.h>
 #ifdef TARGET_PC
 #include <pc/nav.h>
+
+#ifdef TARGET_PC
+void PCVIMarkGlobe(); // src/pc/sdk/vi.cpp: the page's touch layer drags the globe here and taps elsewhere
+#endif
 #endif
 
 using namespace nw4r;
@@ -1038,6 +1042,7 @@ void MainScreen::ModeMain() {
             if (PCNavOn()) {
                 if (mActiveLayout == mEarthLayout) {
                     PCNavSetContext(PC_NAV_GLOBE);
+                    PCVIMarkGlobe();
                 } else if (IsListState() && lbl_8035755C != NULL &&
                            lbl_8035755C->mMode != HeadlineList::MODE_SECTION) {
                     PCNavSetContext(PC_NAV_TOP);
