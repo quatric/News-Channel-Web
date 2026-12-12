@@ -1443,6 +1443,8 @@ BOOL NewsScene::StateSlideshow() {
     return TRUE;
 }
 
+static bool sFirstBoot; // no save file when the channel started
+
 BOOL NewsScene::StateStartup() {
     switch (mStep) {
     case -1:
@@ -1481,6 +1483,9 @@ BOOL NewsScene::StateStartup() {
                 mStep = 5;
             }
         } else {
+#ifdef __EMSCRIPTEN__
+            sFirstBoot = true;
+#endif
             gFader->FadeOut(25);
             mStep = 4;
         }
@@ -1568,7 +1573,10 @@ BOOL NewsScene::StateStartup() {
             mDialog->Open(6);
             mDraw = &NewsScene::DrawDialog;
             mStep = 9;
-        } else if (file->unk2C[2]) {
+        } else if (file->unk2C[2] || (sFirstBoot && sNumLanguages > 1)) {
+            // shortcut: the web page forces the language list on a first boot (no save file yet) so the visitor
+            // picks; the browser's language is only the one it starts on.
+            sFirstBoot = false;
             if (mLanguageSelect) {
                 delete mLanguageSelect;
             }
