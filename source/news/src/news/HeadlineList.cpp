@@ -694,6 +694,25 @@ void HeadlineList::ScrollDown() {
 }
 
 f32 HeadlineList::GetOffset(s32 index) {
+    f32 off = GetOffsetRaw(index);
+    if (GetScreenInset() > 0.0f && mMode == MODE_TOP_EMPTY && index > 0 && 200.0f + mNumSectionRows * 60.0f < 456.0f + 2.0f * GetScreenInset()) {
+        return GetOffsetRaw(0); // only the section rows, and they all fit: nothing to scroll to
+    }
+    if (GetScreenInset() > 0.0f && index > 0 && mNumItems > 0) {
+        // On a tall screen a list ends with its last row at the bottom bar, not with paper below it, and a list that fits stays put.
+        f32 flush = -(mTotalHeight - (393.0f + GetScreenInset() - mOrigin.y));
+        f32 top = GetOffsetRaw(0);
+        if (flush > top) {
+            flush = top;
+        }
+        if (off < flush) {
+            off = flush;
+        }
+    }
+    return off;
+}
+
+f32 HeadlineList::GetOffsetRaw(s32 index) {
     if (index == 0) {
         switch (mMode) {
         case MODE_TOP_EMPTY:

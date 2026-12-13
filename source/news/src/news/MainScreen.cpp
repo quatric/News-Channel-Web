@@ -40,6 +40,10 @@ extern const wchar_t* gMsgRegionalNews[];
 extern const wchar_t* gMsgTheNews[];
 // Rows visible / rows scrolled per step for each text zoom level.
 static const s32 sVisibleRows[10] = {3, 3, 3, 3, 3, 3, 2, 2, 1, 1};
+// On a tall screen the list has the picture's two insets more to show its rows in.
+static s32 VisibleRows(f32 rowHeight) {
+    return sVisibleRows[lbl_80356970] + (s32)(2.0f * GetScreenInset() / rowHeight);
+}
 static const s32 sScrollRows[10] = {3, 2, 2, 2, 2, 1, 1, 1, 1, 1};
 // Sound effect per article region.
 static const u32 sRegionSE[10] = {75, 76, 77, 78, 79, 80, 81, 82, 83, 84};
@@ -545,12 +549,13 @@ void MainScreen::Draw() {
     line[0].z = sCursorZ;
     if (IsState(&MainScreen::State195A0) || IsState(&MainScreen::State17E6C)) {
         ut::Color bg(0xDE, 0xDE, 0xDE, bgAlpha);
-        Draw2D_FillRect(&mScreenRect, &bg);
+        ut::Rect full(mScreenRect.left, mScreenRect.top - GetScreenInset(), mScreenRect.right, mScreenRect.bottom + GetScreenInset());
+        Draw2D_FillRect(&full, &bg); // the paper over the whole tall screen, not only its middle 456 lines
     } else {
         GXSetTevColor(GX_TEVREG0, ut::Color(255, 255, 255, bgAlpha));
         Draw2D_Tex(gCommonTpl, 0, &line[0], scale, 1.0f);
     }
-    f32 bottom = 456.0f;
+    f32 bottom = 456.0f + GetScreenInset();
     line[0].x = mScreenRect.right - 2.0f;
     line[1].x = line[0].x;
     line[1].y = bottom;
@@ -986,7 +991,7 @@ void MainScreen::ModeMain() {
                 DisableButton(mMainLayout->FindButton("earth"));
             }
         } else if (IsState(&MainScreen::State1B694) || IsState(&MainScreen::State1BD60)) {
-            if (mUnk2FC < mUnk2F8 - sVisibleRows[lbl_80356970]) {
+            if (mUnk2FC < mUnk2F8 - VisibleRows(mUnk24C * mUnk250)) {
                 EnableButton(mDownButton);
             } else {
                 DisableButton(mDownButton);
@@ -2220,8 +2225,8 @@ void MainScreen::State195B8(s32* arg) {
         if (!mZoomInPressed && !mUpPressed && !mZoomOutPressed && !mBackPressed &&
             !mDownPressed && !mSlidePressed)
         {
-            f32 minY = 83.0f;
-            f32 maxY = 373.0f;
+            f32 minY = 83.0f - GetScreenInset();
+            f32 maxY = 373.0f + GetScreenInset();
             ut::Rect area(0.0f, 0.0f, mScreenRect.right, 456.0f);
             bool anyHit = false;
             for (s32 i = 0; i < 4; i++) {
@@ -2568,7 +2573,7 @@ void MainScreen::State1B694(s32* arg) {
         mShowRelated = true;
         f32 rowHeight = mUnk24C * GetFontScale() * GetTextScale(lbl_80356970);
         mUnk2FC = mUnk300;
-        s32 max = mUnk2F8 - sVisibleRows[lbl_80356970];
+        s32 max = mUnk2F8 - VisibleRows(rowHeight);
         if (mUnk2FC >= max) {
             mUnk2FC = max - 1;
             if (mUnk2FC < 0) {
@@ -2803,7 +2808,7 @@ void MainScreen::Func1C7F4() {
         break;
     default: {
         f32 rowHeight = mUnk24C * GetFontScale() * GetTextScale(lbl_80356970);
-        s32 visible = sVisibleRows[lbl_80356970];
+        s32 visible = VisibleRows(rowHeight);
         if (mUnk2F8 <= visible) {
             mUnk2FC = 0;
             mUnk258 = 0.0f;
@@ -2828,8 +2833,8 @@ void MainScreen::Func1C7F4() {
                 } else if (mDownPressed && mUnk2FC < max) {
                     PlaySE(0x25);
                     mUnk2FC += sScrollRows[lbl_80356970];
-                    if (mUnk2FC > mUnk2F8 - sVisibleRows[lbl_80356970]) {
-                        mUnk2FC = mUnk2F8 - sVisibleRows[lbl_80356970];
+                    if (mUnk2FC > mUnk2F8 - VisibleRows(rowHeight)) {
+                        mUnk2FC = mUnk2F8 - VisibleRows(rowHeight);
                     }
                 }
                 mUnk258 = -(rowHeight * mUnk2FC);
@@ -2870,7 +2875,7 @@ void MainScreen::Func1CAC8() {
         break;
         }
     default: {
-        s32 visible = sVisibleRows[lbl_80356970];
+        s32 visible = VisibleRows(rowHeight);
         if (mUnk2F8 <= visible) {
             mUnk2FC = 0;
             mUnk258 = 0.0f;
@@ -2915,7 +2920,7 @@ void MainScreen::Func1CAC8() {
         if (count != 0) {
             mUnk27C = velocity / count;
         }
-        f32 min = -(rowHeight * (mUnk2F8 - sVisibleRows[lbl_80356970]));
+        f32 min = -(rowHeight * (mUnk2F8 - VisibleRows(rowHeight)));
         mUnk254 += mUnk27C;
         if (mUnk254 > 0.0f) {
             mUnk254 = 0.0f;

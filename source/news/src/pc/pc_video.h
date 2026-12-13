@@ -44,6 +44,9 @@ bool PCVIGetKey(int scancode);
 // A is held). In the browser the page sets it from a two-finger turn (web/twist.js); Q and E stand in for it on a
 // keyboard (-45 and +45). 0 when nothing is twisting.
 f32 PCVIGetTwist();
+// A finger dragging a list or an article: how far it moved since the last frame, as a fraction of the screen's height
+// (the page sets it, web/touch.js, together with B held). 0 when none does.
+f32 PCVIGetScroll();
 // The globe is on the screen this frame (a finger drags it there; anywhere else it points and taps).
 void PCVIMarkGlobe();
 

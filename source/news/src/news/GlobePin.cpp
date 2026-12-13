@@ -538,6 +538,9 @@ void GlobePin::UpdateCards(f32 alpha) {
     }
     f32 t = 0.5f * (1.0f - math::CosDeg(15.0f * mHoverTime));
     f32 size = 50.0f * (1.0f + 1.3f * t) * zoom;
+    if (GetScreenInset() > 0.0f) {
+        size *= 0.7f; // the tall screen is narrow: the cards would fill its width
+    }
     math::MTX34 camMtx;
     camera->GetG3dCamera().GetCameraMtx(&camMtx);
     PSMTXTranspose(camMtx.mtx, camMtx.mtx);

@@ -344,6 +344,7 @@ void PCVIGetPictureRect(int* x, int* y, int* width, int* height) {
 // What the page (web/touch.js) tells the game. SDL gets neither a touch screen's finger (it needs a mouse that has
 // entered the window) nor the keys of a keyboard or the on-screen pad when the page has no keyboard focus, which is
 // the normal state on iOS; so the page reads them itself and the game thread reads them from shared memory.
+static volatile float sPageScroll;
 static volatile float sPageTwist;              // two fingers: how far they have turned (degrees, clockwise +)
 static volatile unsigned char sPageKeys[512];  // keys held, by SDL scancode
 static volatile int sTouchOn;                  // a finger is the pointer
@@ -409,6 +410,9 @@ u32 PCVIGetMouseButtons() {
 extern "C" EMSCRIPTEN_KEEPALIVE void pc_set_twist(float degrees) {
     sPageTwist = degrees;
 }
+extern "C" EMSCRIPTEN_KEEPALIVE void pc_set_scroll(float fraction) {
+    sPageScroll = fraction;
+}
 extern "C" EMSCRIPTEN_KEEPALIVE void pc_set_key(int scancode, int down) {
     if (scancode >= 0 && scancode < 512) {
         sPageKeys[scancode] = down != 0;
@@ -429,6 +433,14 @@ extern "C" EMSCRIPTEN_KEEPALIVE int pc_globe_screen(void) {
 void PCVIMarkGlobe() {
 #ifdef __EMSCRIPTEN__
     sGlobeFrame = PCVIGetFrameCount();
+#endif
+}
+
+f32 PCVIGetScroll() {
+#ifdef __EMSCRIPTEN__
+    return sPageScroll;
+#else
+    return 0.0f;
 #endif
 }
 

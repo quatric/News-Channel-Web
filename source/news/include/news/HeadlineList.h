@@ -32,6 +32,7 @@ public:
     void ScrollUp();
     void ScrollDown();
     f32 GetOffset(s32 index);
+    f32 GetOffsetRaw(s32 index);
     f32 GetTopButtonBottom();
     f32 GetScroll() const { return mScroll; }
     void Snap();

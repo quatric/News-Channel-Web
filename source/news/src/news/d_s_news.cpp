@@ -795,7 +795,7 @@ void NewsScene::Draw() {
                     }
                 }
                 if (lbl_803575FC.a != 0) {
-                    ut::Rect rect(0.0f, 0.0f, GetScreenWidth(), 456.0f);
+                    ut::Rect rect(0.0f, -GetScreenInset(), GetScreenWidth(), 456.0f + GetScreenInset());
                     Draw2D_SetupGX();
                     Draw2D_SetOrtho();
                     Draw2D_FillRect(&rect, &lbl_803575FC);
@@ -1292,7 +1292,7 @@ BOOL NewsScene::StateMain() {
 #pragma explicit_zero_data on
         static f32 sMarkZ = 0.0f;
 #pragma pop
-        f32 y = 456.0f - (63.0f + h);
+        f32 y = 456.0f + GetScreenInset() - (63.0f + h); // above the bottom right corner of a tall screen too
         f32 x = GetContentRight() - w;
         lbl_801EDF70.z = sMarkZ;
         lbl_801EDF70.y = y;
@@ -2970,7 +2970,7 @@ BOOL Article_GetZoomedPictureRect(ut::Rect* rect) {
     f32 cx = 0.5f * GetScreenWidth();
     f32 cy = 228.0f;
     f32 maxW = GetScreenWidth() - 2.0f * GetSideMargin();
-    f32 maxH = 456.0f - 2.0f * (gWidescreen ? 19 : 34);
+    f32 maxH = 456.0f + 2.0f * GetScreenInset() - 2.0f * (gWidescreen ? 19 : 34);
     const wchar_t* caption = sBodyView->mPicLabel;
     f32 captionH;
     if (caption) {
@@ -2995,7 +2995,7 @@ BOOL Article_GetZoomedPictureRect(ut::Rect* rect) {
     rect->right = cx + 0.5f * (w * s);
     rect->top = cy - 0.5f * (h * s);
     rect->bottom = cy + 0.5f * (h * s);
-    f32 limit = (456 - (gWidescreen ? 19 : 34)) - captionH;
+    f32 limit = (456 + GetScreenInset() * 2.0f - (gWidescreen ? 19 : 34)) - captionH;
     f32 bottom = rect->bottom;
     if (bottom > limit) {
         f32 d = bottom - limit;
@@ -3049,9 +3049,9 @@ void DrawScreenFade(s32 alpha) {
         GXSetZMode(GX_FALSE, GX_NEVER, GX_FALSE);
         ut::Color color(0, 0, 0, alpha);
         math::VEC3 pos;
-        math::VEC3 size(GetScreenWidth(), 456.0f, 0.0f);
+        math::VEC3 size(GetScreenWidth(), 456.0f + 2.0f * GetScreenInset(), 0.0f);
         pos.x = 0.0f;
-        pos.y = 0.0f;
+        pos.y = -GetScreenInset();
         pos.z = 0.0f;
         Draw2D_FillBox(pos, size, color);
     }

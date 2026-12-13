@@ -777,6 +777,11 @@ void SlideShow::Draw() {
     Draw2D_SetupGX();
     Draw2D_SetOrtho();
     Draw2D_FillRect(&mView, &sBackColor);
+    if (GetScreenInset() > 0.0f) {
+        // a tall screen: the paper goes on below the picture too, instead of the empty globe backdrop
+        ut::Rect below(mView.left, mView.bottom, mView.right, 456.0f + GetScreenInset());
+        Draw2D_FillRect(&below, &sBackColor);
+    }
     Draw2D_Line(line[0], line[1], 12, sLineColor, ut::Color(0xFF));
     line[0].y += 1.0f;
     line[1].y += 1.0f;
