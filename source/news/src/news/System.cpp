@@ -1230,6 +1230,9 @@ void SetPointerState(s32 chan, s32 state) {
     if (state == 5 && PCVIGetScroll() != 0.0f) {
         state = 1;
     }
+    if (state == 6) { // the marker that selects article text: the highlight is enough on a touch screen
+        state = 0;
+    }
     gPointerEffect->SetState(chan, state);
 }
 
