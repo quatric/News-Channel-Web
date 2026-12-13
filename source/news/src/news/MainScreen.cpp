@@ -2239,7 +2239,7 @@ void MainScreen::State195B8(s32* arg) {
         {
             f32 minY = 83.0f - GetScreenInset();
             f32 maxY = 373.0f + GetScreenInset();
-            ut::Rect area(0.0f, 0.0f, mScreenRect.right, 456.0f);
+            ut::Rect area(0.0f, -GetScreenInset(), mScreenRect.right, 456.0f + GetScreenInset());
             bool anyHit = false;
             for (s32 i = 0; i < 4; i++) {
                 lbl_801EDFD0[i] = 1;

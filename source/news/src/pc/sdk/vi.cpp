@@ -25,6 +25,7 @@
 
 #include <revolution/vi.h>
 
+#include <atomic>
 #include <cstdio>
 #include <cstdlib>
 #include <pthread.h>
@@ -344,22 +345,22 @@ void PCVIGetPictureRect(int* x, int* y, int* width, int* height) {
 // What the page (web/touch.js) tells the game. SDL gets neither a touch screen's finger (it needs a mouse that has
 // entered the window) nor the keys of a keyboard or the on-screen pad when the page has no keyboard focus, which is
 // the normal state on iOS; so the page reads them itself and the game thread reads them from shared memory.
-static volatile float sPageScroll;
-static volatile float sPageTwist;              // two fingers: how far they have turned (degrees, clockwise +)
-static volatile unsigned char sPageKeys[512];  // keys held, by SDL scancode
-static volatile int sTouchOn;                  // a finger is the pointer
-static volatile int sTouchA;                   // ... and presses A (the left mouse button)
-static volatile float sTouchX, sTouchY;        // ... where, as a fraction of the canvas
-static volatile u32 sGlobeFrame;               // the last frame the globe was on the screen
-static volatile float sDotsZone[4];            // the slide show's speed dots: left, top, right, bottom (fractions of the canvas)
-static volatile u32 sDotsFrame = 0xFFFF0000;   // the last frame they were drawn in
+static std::atomic<float> sPageScroll;
+static std::atomic<float> sPageTwist;              // two fingers: how far they have turned (degrees, clockwise +)
+static std::atomic<unsigned char> sPageKeys[512];  // keys held, by SDL scancode
+static std::atomic<int> sTouchOn;                  // a finger is the pointer
+static std::atomic<int> sTouchA;                   // ... and presses A (the left mouse button)
+static std::atomic<float> sTouchX, sTouchY;        // ... where, as a fraction of the canvas
+static std::atomic<u32> sGlobeFrame;               // the last frame the globe was on the screen
+static std::atomic<float> sDotsZone[4];            // the slide show's speed dots: left, top, right, bottom (fractions of the canvas)
+static std::atomic<u32> sDotsFrame(0xFFFF0000);    // the last frame they were drawn in
 #endif
 
 bool PCVIGetPointer(f32* x, f32* y) {
     float mx, my;
     bool touch = false;
 #ifdef __EMSCRIPTEN__
-    touch = sTouchOn != 0 && s.window != nullptr;
+    touch = sTouchOn.load(std::memory_order_acquire) != 0 && s.window != nullptr;
 #endif
     if (!touch && (s.window == nullptr || SDL_GetMouseFocus() != s.window)) {
         return false;
@@ -373,8 +374,8 @@ bool PCVIGetPointer(f32* x, f32* y) {
     if (touch) {
         int w = 0, h = 0;
         SDL_GetWindowSize(s.window, &w, &h);
-        mx = sTouchX * static_cast<f32>(w);
-        my = sTouchY * static_cast<f32>(h);
+        mx = sTouchX.load(std::memory_order_relaxed) * static_cast<f32>(w);
+        my = sTouchY.load(std::memory_order_relaxed) * static_cast<f32>(h);
     } else
 #endif
     {
@@ -392,8 +393,8 @@ bool PCVIGetPointer(f32* x, f32* y) {
 
 u32 PCVIGetMouseButtons() {
 #ifdef __EMSCRIPTEN__
-    if (sTouchOn != 0) {
-        return sTouchA != 0 ? PC_MOUSE_LEFT : 0;
+    if (sTouchOn.load(std::memory_order_acquire) != 0) {
+        return sTouchA.load(std::memory_order_relaxed) != 0 ? PC_MOUSE_LEFT : 0;
     }
 #endif
     // Mouse buttons count only while the pointer is over the window.
@@ -410,51 +411,54 @@ u32 PCVIGetMouseButtons() {
 
 #ifdef __EMSCRIPTEN__
 extern "C" EMSCRIPTEN_KEEPALIVE void pc_set_twist(float degrees) {
-    sPageTwist = degrees;
+    sPageTwist.store(degrees, std::memory_order_relaxed);
 }
 extern "C" EMSCRIPTEN_KEEPALIVE void pc_set_scroll(float fraction) {
-    sPageScroll = fraction;
+    sPageScroll.store(fraction, std::memory_order_relaxed);
 }
 extern "C" EMSCRIPTEN_KEEPALIVE void pc_set_key(int scancode, int down) {
     if (scancode >= 0 && scancode < 512) {
-        sPageKeys[scancode] = down != 0;
+        sPageKeys[scancode].store(down != 0 ? 1 : 0, std::memory_order_relaxed);
     }
 }
 extern "C" EMSCRIPTEN_KEEPALIVE void pc_set_touch(int on, float x, float y, int a) {
-    sTouchX = x;
-    sTouchY = y;
-    sTouchA = a;
-    sTouchOn = on;
+    sTouchX.store(x, std::memory_order_relaxed);
+    sTouchY.store(y, std::memory_order_relaxed);
+    sTouchA.store(a, std::memory_order_relaxed);
+    sTouchOn.store(on, std::memory_order_release);
 }
 // 1 while the globe is up: a finger drags it (A held); elsewhere a finger points and a tap clicks.
 extern "C" EMSCRIPTEN_KEEPALIVE int pc_globe_screen(void) {
-    return PCVIGetFrameCount() - sGlobeFrame <= 3;
+    return PCVIGetFrameCount() - sGlobeFrame.load(std::memory_order_relaxed) <= 3;
 }
 #endif
 
 #ifdef __EMSCRIPTEN__
 // The page's swipe over the speed dots changes the speed (the remote's 1 and 2): -1 while the dots are not on the screen.
 extern "C" EMSCRIPTEN_KEEPALIVE float pc_dots_zone(int i) {
-    return (i >= 0 && i < 4 && PCVIGetFrameCount() - sDotsFrame <= 3) ? sDotsZone[i] : -1.0f;
+    return (i >= 0 && i < 4 && PCVIGetFrameCount() - sDotsFrame.load(std::memory_order_acquire) <= 3) ? sDotsZone[i].load(std::memory_order_relaxed) : -1.0f;
 }
 #endif
 
 void PCVISetDotsZone(f32 left, f32 top, f32 right, f32 bottom) {
 #ifdef __EMSCRIPTEN__
-    sDotsZone[0] = left; sDotsZone[1] = top; sDotsZone[2] = right; sDotsZone[3] = bottom;
-    sDotsFrame = PCVIGetFrameCount();
+    sDotsZone[0].store(left, std::memory_order_relaxed);
+    sDotsZone[1].store(top, std::memory_order_relaxed);
+    sDotsZone[2].store(right, std::memory_order_relaxed);
+    sDotsZone[3].store(bottom, std::memory_order_relaxed);
+    sDotsFrame.store(PCVIGetFrameCount(), std::memory_order_release);
 #endif
 }
 
 void PCVIMarkGlobe() {
 #ifdef __EMSCRIPTEN__
-    sGlobeFrame = PCVIGetFrameCount();
+    sGlobeFrame.store(PCVIGetFrameCount(), std::memory_order_relaxed);
 #endif
 }
 
 f32 PCVIGetScroll() {
 #ifdef __EMSCRIPTEN__
-    return sPageScroll;
+    return sPageScroll.load(std::memory_order_relaxed);
 #else
     return 0.0f;
 #endif
@@ -462,8 +466,9 @@ f32 PCVIGetScroll() {
 
 f32 PCVIGetTwist() {
 #ifdef __EMSCRIPTEN__
-    if (sPageTwist != 0.0f) {
-        return sPageTwist;
+    float twist = sPageTwist.load(std::memory_order_relaxed);
+    if (twist != 0.0f) {
+        return twist;
     }
 #endif
     return (PCVIGetKey(SDL_SCANCODE_E) ? 45.0f : 0.0f) - (PCVIGetKey(SDL_SCANCODE_Q) ? 45.0f : 0.0f);
@@ -471,7 +476,7 @@ f32 PCVIGetTwist() {
 
 bool PCVIGetKey(int scancode) {
 #ifdef __EMSCRIPTEN__
-    if (scancode >= 0 && scancode < 512 && sPageKeys[scancode] != 0) {
+    if (scancode >= 0 && scancode < 512 && sPageKeys[scancode].load(std::memory_order_relaxed) != 0) {
         return true;
     }
 #endif

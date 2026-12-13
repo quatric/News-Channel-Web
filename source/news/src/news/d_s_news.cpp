@@ -2996,7 +2996,7 @@ BOOL Article_GetZoomedPictureRect(ut::Rect* rect) {
     rect->right = cx + 0.5f * (w * s);
     rect->top = cy - 0.5f * (h * s);
     rect->bottom = cy + 0.5f * (h * s);
-    f32 limit = (456 + GetScreenInset() * 2.0f - (gWidescreen ? 19 : 34)) - captionH;
+    f32 limit = (456.0f + GetScreenInset() - (gWidescreen ? 19 : 34)) - captionH;
     f32 bottom = rect->bottom;
     if (bottom > limit) {
         f32 d = bottom - limit;
