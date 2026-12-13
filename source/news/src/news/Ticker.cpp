@@ -213,8 +213,8 @@ void Ticker::DrawSeparator(const f32& offsetX, const f32& alpha) {
 }
 
 void Ticker::Layout(math::VEC2& pos) {
-    f32 minY = 0.0f;
-    f32 maxY = 456.0f;
+    f32 minY = GetScreenTop();
+    f32 maxY = GetScreenBottom();
     f32 height = CalcRowHeight(mTextScale);
 
     unk4 = 0;
@@ -245,13 +245,13 @@ void Ticker::Layout(math::VEC2& pos) {
 
 u32 Ticker::UpdateHover(const math::VEC2& pos) {
     f32 minY;
-    f32 maxY = 393.0f;
+    f32 maxY = 393.0f + GetScreenInset(); // between the bars, which are at the edges of a tall screen
     mPrevHover = mHover;
     mHover = false;
     u32 hits = 0;
 
     if (!mHidden) {
-        minY = 63.0f;
+        minY = 63.0f - GetScreenInset();
         for (s32 chan = 0; chan < 4; chan++) {
             if (IsPointerValid(chan)) {
                 f32 x = gCursorX[chan][0];

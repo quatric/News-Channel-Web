@@ -405,7 +405,9 @@ MainScreen::MainScreen(u32 arc, ut::TextWriterBase<wchar_t>* writer, const math:
         mDragPos[i].y = sDragPosY;
     }
 
-    math::VEC2 listPos(GetSideMargin(), 73.0f);
+    // On a tall screen the lists start under the top ribbon (which is at the screen's top edge) and run to the bottom
+    // one, so more headlines show.
+    math::VEC2 listPos(GetSideMargin(), 73.0f - GetScreenInset());
     for (s32 i = 0; i < MAX_CATEGORIES; i++) {
         mLists[i] = NULL;
     }
@@ -2488,8 +2490,8 @@ void MainScreen::State1B134(s32* arg) {
         }
         for (s32 i = 0; i < 4; i++) {
             f32 y = gCursorY[i][0];
-            f32 minY = 63.0f;
-            f32 maxY = 393.0f;
+            f32 minY = 63.0f - GetScreenInset();
+            f32 maxY = 393.0f + GetScreenInset();
             if (Pins_IsHovered(i)) {
                 lbl_801EDFD0[i] = 1;
             } else if (globe->mGrab[i]) {
@@ -3290,14 +3292,14 @@ static inline f32 GetGlobeDistance(Globe* globe) {
 
 void MainScreen::UpdateGlobeInput() {
     Globe* globe = gGlobe;
-    f32 maxY = 393.0f;
+    f32 maxY = 393.0f + GetScreenInset();
     f32 prevDistance = GetGlobeDistance(globe);
     bool moving = false;
     for (s32 i = 0; i < 4; i++) {
         switch (globe->UpdateGrab(i)) {
         case 0:
             if (IsState(&MainScreen::State1B134)) {
-                if (gCursorY[i][0] > 63.0f && gCursorY[i][0] < maxY && globe->StartGrab(i)) {
+                if (gCursorY[i][0] > 63.0f - GetScreenInset() && gCursorY[i][0] < maxY && globe->StartGrab(i)) {
                     mSoundId = 0x15;
                 }
             }
@@ -3428,8 +3430,8 @@ void MainScreen::Hook1E758() {
     bool showButtons;
     f32 left = -16.0f;
     f32 right = 16.0f + GetScreenWidth();
-    f32 minY = 63.0f;
-    f32 maxY = 393.0f;
+    f32 minY = 63.0f - GetScreenInset();
+    f32 maxY = 393.0f + GetScreenInset();
     Globe* globe = gGlobe;
     bool held;
     minDist = 900.0f;

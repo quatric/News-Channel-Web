@@ -132,8 +132,8 @@ void TextButton::Update(const math::VEC2& pos) {
                 f32 x = gCursorX[chan][0];
                 f32 y = gCursorY[chan][0];
                 // Pointer must be inside the content area (between header and footer)
-                f32 minY = 63.0f;
-                f32 maxY = 393.0f;
+                f32 minY = 63.0f - GetScreenInset(); // between the bars, which are at the edges of a tall screen
+                f32 maxY = 393.0f + GetScreenInset();
                 if (y > minY && y < maxY && x > mRect.left && x < mRect.right && y > mRect.top &&
                     y < mRect.bottom) {
                     mHover = true;

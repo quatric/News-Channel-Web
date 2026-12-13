@@ -1443,7 +1443,6 @@ BOOL NewsScene::StateSlideshow() {
     return TRUE;
 }
 
-static bool sFirstBoot; // no save file when the channel started
 
 BOOL NewsScene::StateStartup() {
     switch (mStep) {
@@ -1482,10 +1481,14 @@ BOOL NewsScene::StateStartup() {
             } else {
                 mStep = 5;
             }
-        } else {
+        } else
 #ifdef __EMSCRIPTEN__
-            sFirstBoot = true;
+            if (mLoadResult == 1) {
+            // No save file yet: the browser's clock is the date, so do not ask.
+            mStep = 5;
+        } else
 #endif
+        {
             gFader->FadeOut(25);
             mStep = 4;
         }
@@ -1573,10 +1576,8 @@ BOOL NewsScene::StateStartup() {
             mDialog->Open(6);
             mDraw = &NewsScene::DrawDialog;
             mStep = 9;
-        } else if (file->unk2C[2] || (sFirstBoot && sNumLanguages > 1)) {
-            // shortcut: the web page forces the language list on a first boot (no save file yet) so the visitor
-            // picks; the browser's language is only the one it starts on.
-            sFirstBoot = false;
+        } else if (file->unk2C[2]) {
+            // The web page does not ask for a language on a first boot: it uses the browser's (see region.js).
             if (mLanguageSelect) {
                 delete mLanguageSelect;
             }

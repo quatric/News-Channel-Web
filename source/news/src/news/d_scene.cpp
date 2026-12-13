@@ -977,6 +977,11 @@ void UpdateLayoutButtons(Layout* layout, u32 se) {
     f32 halfWidth = 0.5f * baseWidth;
     f32 scale = baseWidth / width;
     f32 halfHeight = 0.5f * (s32)gRenderMode.efbHeight;
+    f32 centerY = halfHeight;
+    if (GetScreenInset() > 0.0f) { // tall screen: the pointer's y is in the picture's 456-line coordinates, the screen reaches beyond
+        centerY = 228.0f;
+        halfHeight = 228.0f + GetScreenInset();
+    }
 
 #ifdef TARGET_PC
     // PC enhancements (keys that press on-screen buttons, <pc/nav.h>): this
@@ -997,7 +1002,7 @@ void UpdateLayoutButtons(Layout* layout, u32 se) {
         } else {
             x = gCursorX[i][0] - halfWidth;
         }
-        f32 y = halfHeight - gCursorY[i][0];
+        f32 y = centerY - gCursorY[i][0];
         if (x < -halfWidth) {
             x = -halfWidth;
         } else if (x > halfWidth) {

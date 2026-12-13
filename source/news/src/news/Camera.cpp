@@ -196,5 +196,5 @@ void Camera::Project(math::VEC2* screen, const math::VEC3* pos) {
     math::VEC3Transform(&clip, &proj, &viewPos);
     clip.w = 1.0f / clip.w;
     screen->x = x + w * (clip.x * clip.w);
-    screen->y = y - h * (clip.y * clip.w);
+    screen->y = y - h * (clip.y * clip.w) - GetScreenInset(); // the content's 456 lines start GetScreenInset() lines down a tall screen
 }
