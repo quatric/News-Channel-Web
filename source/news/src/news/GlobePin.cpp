@@ -274,6 +274,10 @@ BOOL GlobePin::DrawCards(u8 alpha) {
     return drawn;
 }
 
+// How much bigger the globe's place labels are drawn on the tall (phone) screen. The globe fills the screen's whole height,
+// so beside the land a 456-line label is far smaller than on the TV; 1.5 reads as about 15 pt on a 375 pt wide phone.
+static const f32 kTallLabelScale = 1.5f;
+
 void GlobePin::DrawLabel() {
     ut::TextWriterBase<wchar_t> writer;
     f32 scale = 1.0f;
@@ -287,6 +291,9 @@ void GlobePin::DrawLabel() {
         scale *= 0.75f;
     }
     scale *= 1.0f + 0.2f * t;
+    if (GetScreenInset() > 0.0f) {
+        scale *= kTallLabelScale; // the labels are lines of the 456-line picture; the tall screen has 2 to 4 times as many
+    }
 
     if (mNext != NULL) {
         BOOL same = TRUE;
@@ -538,9 +545,8 @@ void GlobePin::UpdateCards(f32 alpha) {
     }
     f32 t = 0.5f * (1.0f - math::CosDeg(15.0f * mHoverTime));
     f32 size = 50.0f * (1.0f + 1.3f * t) * zoom;
-    if (GetScreenInset() > 0.0f) {
-        size *= 0.7f; // the tall screen is narrow: the cards would fill its width
-    }
+    // No tall-screen shrink: a card is a size in the globe's own units, and the globe is as high on the tall screen
+    // as on the TV (same field of view), so at full size the cards are as big beside the land as on the TV.
     math::MTX34 camMtx;
     camera->GetG3dCamera().GetCameraMtx(&camMtx);
     PSMTXTranspose(camMtx.mtx, camMtx.mtx);
