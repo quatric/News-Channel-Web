@@ -34,6 +34,7 @@ extern "C" f32 lbl_801EDFA0[6];
 extern "C" f32 lbl_801EDFB8[6];
 extern "C" f32 lbl_803575D0;
 extern "C" GXColor lbl_80357600;
+void PCVISetDotsZone(f32 left, f32 top, f32 right, f32 bottom); // src/pc/sdk/vi.cpp: where the page's swipe changes the speed
 extern "C" u8 lbl_803575BA;
 extern "C" u8 lbl_803575BB;
 extern "C" s32 lbl_80357598;
@@ -193,7 +194,7 @@ static inline void ApplyView(SlideShow* s) {
     s->mViewWidth = s->mView.GetWidth();
     s->mViewHeight = s->mView.GetHeight();
     s->mText.right = GetContentRight();
-    s->mText.bottom = s->mView.bottom - 63.0f;
+    s->mText.bottom = s->mView.bottom - 63.0f + GetScreenInset(); // (down to the bottom bar of a tall screen)
     Article_SetHeight(s->mText.bottom - s->mText.top);
 }
 
@@ -818,6 +819,11 @@ void SlideShow::Draw() {
         }
 
         s32 rate = GetFrameRate();
+        {
+            f32 w = GetScreenWidth(), h = 456.0f + 2.0f * GetScreenInset();
+            f32 r = (f32)GetContentRight();
+            PCVISetDotsZone((r - 8.0f - 18.0f * 10) / w, (421.0f + GetScreenInset() - 16.0f) / h, r / w, (421.0f + GetScreenInset() + 16.0f) / h);
+        }
         TPLPalette* tpl;
         s32 speed;
         s32 seconds = mTimer / rate;
@@ -1188,10 +1194,11 @@ BOOL SlideShow::StateZoom(const s32* arg) {
         Bgm_SetSlideshowVolume(volume);
         mZoomed = true;
         mTextVisible = false;
+        // A tall screen: the opened article fills all of it, no part of the globe above (the 456-line picture's top is -inset).
         mViewTarget[0] = 0.0f;
-        mViewTarget[1] = 0.0f;
+        mViewTarget[1] = -GetScreenInset();
         mTextTarget[0] = GetSideMargin();
-        mTextTarget[1] = 83.0f;
+        mTextTarget[1] = 83.0f - GetScreenInset();
         mArticle->mFlags |= 1;
         if (mViewTarget[0] != mView.left || mViewTarget[1] != mView.top) {
             mZoomAngle = 0;

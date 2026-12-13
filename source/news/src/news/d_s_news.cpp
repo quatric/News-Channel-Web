@@ -370,7 +370,8 @@ f32 gDefaultFontScale = 0.9f;
 u8 gSelectedNewsLanguage = 0xFF;               // selected news language
 
 static const s32 sLinesPerPage[10] = {7, 6, 6, 5, 4, 4, 3, 3, 2, 2};
-static const u32 sFadeParam[4] = {0x005C1000, 0x00280000, 0, 0x00280000};
+// The slide show's green gradient (0x005C1000 and 0x00280000 as bytes of this host: r, g, b, a).
+static const ut::Color sFadeParam[4] = {ut::Color(0, 0x5C, 0x10, 0), ut::Color(0, 0x28, 0, 0), ut::Color(0, 0, 0, 0), ut::Color(0, 0x28, 0, 0)};
 
 // Per text size (lbl_80356970) tables, also read by the article screens.
 extern const f32 lbl_801922D0[10] = {0.6f, 0.7f, 0.8f, 0.9f, 1.0f, 1.2f, 1.4f, 1.6f, 1.8f, 2.0f};
@@ -1332,7 +1333,7 @@ BOOL NewsScene::StateMain() {
                 mTimer = 40;
                 mLogoTargetAlpha = 255;
                 gFader2->mColor.Set(0, 0, 0, 255);
-                gFader2->SetColors((const ut::Color*)sFadeParam);
+                gFader2->SetColors(sFadeParam);
                 gFader2->FadeOut(20);
                 sPointerEffect->AddRing(0.6f * GetScreenWidth(), 228.0f);
                 return TRUE;

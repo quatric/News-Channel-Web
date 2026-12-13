@@ -503,6 +503,14 @@ void MainScreen::LayoutSectionButtons() {
     FrameTextButton** button = &mButtons[1];
     s32 count = lbl_803575E0 - 1;
     f32 top = 30.0f + lbl_8035755C->GetTopButtonBottom();
+    if (GetScreenInset() > 0.0f) {
+        // A tall screen: the sections sit in the middle of the room between the header and the bottom bar.
+        s32 rows = gLanguage == 0 ? (count + 2) / 3 : count;
+        f32 free = (393.0f + GetScreenInset() - 30.0f) - top - rows * 60.0f;
+        if (free > 0.0f) {
+            top += 0.5f * free;
+        }
+    }
     math::VEC2 pos;
     if (gLanguage == 0) {
         f32 left = mUnk164.x + mUnk14C.x + (GetSideMargin() + 90);
@@ -533,7 +541,11 @@ f32 sGlobe2X = 0.0f;
 f32 sGlobe2Y = 0.0f;
 #pragma explicit_zero_data off
 
+extern u32 gMainScreenFrame; // System.cpp
+extern s32 gFrameCount;
+
 void MainScreen::Draw() {
+    gMainScreenFrame = (u32)gFrameCount;
     Draw2D_SetupGX();
     Draw2D_SetOrtho();
     f32 scale = gWidescreen ? 832.0f / 608.0f : 1.0f;

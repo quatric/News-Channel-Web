@@ -800,9 +800,12 @@ void Draw2D_SetupGX() {
     GXSetViewport(0.0f, 0.0f, (s32)gRenderMode.fbWidth, (s32)gRenderMode.efbHeight, 0.0f, 1.0f);
 }
 
+// The frame the main screen last drew in: it draws its own paper (and none where the globe is), so nothing goes under it.
+u32 gMainScreenFrame = 0xFFFFFFFF;
+
 // A tall screen: the paper of the common texture behind everything, for the screens that draw none of their own.
 void Draw2D_FillSurround() {
-    if (PCPortraitHeight() == 0 || gCommonTpl == NULL) {
+    if (PCPortraitHeight() == 0 || gCommonTpl == NULL || (u32)gFrameCount - gMainScreenFrame <= 2) {
         return;
     }
     GXSetScissor(0, 0, gRenderMode.fbWidth, gRenderMode.efbHeight);
@@ -1220,7 +1223,13 @@ void StartFade(s32 type, s32 frames, s32 nextType, s32 nextFrames) {
     }
 }
 
+f32 PCVIGetScroll(); // src/pc/sdk/vi.cpp
+
 void SetPointerState(s32 chan, s32 state) {
+    // A finger dragging the page has no hand with arrows (the B glide's pointer): the plain pointer stays.
+    if (state == 5 && PCVIGetScroll() != 0.0f) {
+        state = 1;
+    }
     gPointerEffect->SetState(chan, state);
 }
 

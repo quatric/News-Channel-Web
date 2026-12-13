@@ -351,6 +351,8 @@ static volatile int sTouchOn;                  // a finger is the pointer
 static volatile int sTouchA;                   // ... and presses A (the left mouse button)
 static volatile float sTouchX, sTouchY;        // ... where, as a fraction of the canvas
 static volatile u32 sGlobeFrame;               // the last frame the globe was on the screen
+static volatile float sDotsZone[4];            // the slide show's speed dots: left, top, right, bottom (fractions of the canvas)
+static volatile u32 sDotsFrame = 0xFFFF0000;   // the last frame they were drawn in
 #endif
 
 bool PCVIGetPointer(f32* x, f32* y) {
@@ -429,6 +431,20 @@ extern "C" EMSCRIPTEN_KEEPALIVE int pc_globe_screen(void) {
     return PCVIGetFrameCount() - sGlobeFrame <= 3;
 }
 #endif
+
+#ifdef __EMSCRIPTEN__
+// The page's swipe over the speed dots changes the speed (the remote's 1 and 2): -1 while the dots are not on the screen.
+extern "C" EMSCRIPTEN_KEEPALIVE float pc_dots_zone(int i) {
+    return (i >= 0 && i < 4 && PCVIGetFrameCount() - sDotsFrame <= 3) ? sDotsZone[i] : -1.0f;
+}
+#endif
+
+void PCVISetDotsZone(f32 left, f32 top, f32 right, f32 bottom) {
+#ifdef __EMSCRIPTEN__
+    sDotsZone[0] = left; sDotsZone[1] = top; sDotsZone[2] = right; sDotsZone[3] = bottom;
+    sDotsFrame = PCVIGetFrameCount();
+#endif
+}
 
 void PCVIMarkGlobe() {
 #ifdef __EMSCRIPTEN__
