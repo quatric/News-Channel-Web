@@ -2925,7 +2925,7 @@ void MainScreen::Func1CAC8() {
             lbl_801EDFD0[i] = 1;
             if (mHeld[i]) {
                 count++;
-                lbl_801EDFD0[i] = 5;
+                lbl_801EDFD0[i] = 1;
                 velocity += 0.1f * gPointerScroll[i];
             }
         }
@@ -3101,7 +3101,7 @@ void MainScreen::Sub1D594() {
             lbl_801EDFD0[i] = 1;
             if (gHold[i] & 0x400) {
                 count++;
-                lbl_801EDFD0[i] = 5;
+                lbl_801EDFD0[i] = 1;
                 velocity += 0.1f * gPointerScroll[i];
             }
         }
@@ -3235,7 +3235,7 @@ void MainScreen::Sub1DC30() {
             lbl_801EDFD0[i] = 1;
             if (gHold[i] & 0x400) {
                 count++;
-                lbl_801EDFD0[i] = 5;
+                lbl_801EDFD0[i] = 1;
                 velocity += 0.1f * gPointerScroll[i];
             }
         }

@@ -1691,7 +1691,7 @@ void SlideShow::SubStateDrag() {
             lbl_801EDFD0[i] = 1;
             if (gHold[i] & 0x400) {
                 count++;
-                lbl_801EDFD0[i] = 5;
+                lbl_801EDFD0[i] = 1;
                 move += 0.1f * gPointerScroll[i];
             }
         }

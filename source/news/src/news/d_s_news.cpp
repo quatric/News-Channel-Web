@@ -412,7 +412,7 @@ static inline bool IsFadedOut() {
 }
 
 static inline bool IsArrowVisible() {
-    return lbl_803575BA || lbl_803575BB;
+    return false; // touch scrolling needs no up/down arrows
 }
 
 BOOL Article_IsShort();

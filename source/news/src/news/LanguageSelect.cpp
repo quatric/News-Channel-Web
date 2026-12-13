@@ -484,7 +484,7 @@ void LanguageSelect::ScrollDrag() {
     for (s32 i = 0; i < 4; i++) {
         lbl_801EDFD0[i] = 1;
         if (gHold[i] & 0x400) {
-            lbl_801EDFD0[i] = 5;
+            lbl_801EDFD0[i] = 1;
             f32 v = gPointerScroll[i];
             mDragVelocity = 0.1f * v;
             break;

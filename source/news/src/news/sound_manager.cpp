@@ -474,7 +474,10 @@ static inline void StartSound(snd::SoundHandle* handle, u32 id) {
     }
 }
 
+f32 PCVIGetScroll();
+
 void PlaySE(u32 id) {
+    if (PCVIGetScroll() != 0.0f) return; // no clicks while a finger scrolls
     snd::SoundHandle* handle = sSeHandle;
     StartSound(handle, id);
     handle->SetVolume(1.0f, 0);
@@ -487,6 +490,7 @@ void PlaySE(u32 id) {
 }
 
 void PlaySE(u32 id, f32 volume, f32 pitch, f32 pan) {
+    if (PCVIGetScroll() != 0.0f) return;
     snd::SoundHandle* handle = sSeHandle;
     StartSound(handle, id);
     handle->SetVolume(volume, 0);
