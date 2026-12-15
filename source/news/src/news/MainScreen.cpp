@@ -557,7 +557,7 @@ void MainScreen::Draw() {
     // bytes behind them); ArticleText::Draw has the same kind of array.
     math::VEC3 line[4];
     line[0].x = mScreenRect.right - scale * TPL_GetWidth(gCommonTpl, 0);
-    line[0].y = sCursorY;
+    line[0].y = sCursorY - GetScreenInset(); // the stripe runs from the top of a tall screen, not from the picture's top
     line[0].z = sCursorZ;
     if (IsState(&MainScreen::State195A0) || IsState(&MainScreen::State17E6C)) {
         ut::Color bg(0xDE, 0xDE, 0xDE, bgAlpha);
