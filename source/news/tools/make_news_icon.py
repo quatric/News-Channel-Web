@@ -49,20 +49,25 @@ def _from_ia8(v):
 
 
 def _from_rgb565(v):
-    return (_expand5((v >> 11) & 0x1F), _expand6((v >> 5) & 0x3F),
-            _expand5(v & 0x1F), 255)
+    return (_expand5((v >> 11) & 0x1F), _expand6((v >> 5) & 0x3F), _expand5(v & 0x1F), 255)
 
 
 def _from_rgb5a3(v):
     if v & 0x8000:
-        return (_expand5((v >> 10) & 0x1F), _expand5((v >> 5) & 0x1F),
-                _expand5(v & 0x1F), 255)
-    return (_expand4((v >> 8) & 0xF), _expand4((v >> 4) & 0xF),
-            _expand4(v & 0xF), _expand3((v >> 12) & 0x7))
+        return (_expand5((v >> 10) & 0x1F), _expand5((v >> 5) & 0x1F), _expand5(v & 0x1F), 255)
+    return (_expand4((v >> 8) & 0xF), _expand4((v >> 4) & 0xF), _expand4(v & 0xF), _expand3((v >> 12) & 0x7))
 
 
-_TILE = {0: (3, 3, 32), 1: (3, 2, 32), 2: (3, 2, 32), 3: (2, 2, 32),
-         4: (2, 2, 32), 5: (2, 2, 32), 6: (2, 2, 64), 14: (3, 3, 32)}
+_TILE = {
+    0: (3, 3, 32),
+    1: (3, 2, 32),
+    2: (3, 2, 32),
+    3: (2, 2, 32),
+    4: (2, 2, 32),
+    5: (2, 2, 32),
+    6: (2, 2, 64),
+    14: (3, 3, 32),
+}
 
 
 def _be16(data, off):
@@ -126,7 +131,7 @@ def _decode_cmpr(data, width, height):
                             continue
                         sel = (row >> (6 - x * 2)) & 3
                         o = ((by + y) * width + bx + x) * 4
-                        out[o:o + 4] = bytes(col[sel])
+                        out[o : o + 4] = bytes(col[sel])
             tile += 32
     return bytes(out)
 
@@ -146,9 +151,9 @@ def _decode(data, fmt, width, height):
                 for x in range(tw):
                     if relx + x >= width:
                         continue
-                    px = _texel(fmt, data[tile:tile + tb], x, y)
+                    px = _texel(fmt, data[tile : tile + tb], x, y)
                     o = ((rely + y) * width + relx + x) * 4
-                    out[o:o + 4] = bytes(px)
+                    out[o : o + 4] = bytes(px)
             tile += tb
     return bytes(out)
 
@@ -160,8 +165,7 @@ class Tpl:
         if magic != 0x0020AF30:
             raise ValueError("%s is not a TPL file" % path)
         tex_header, _clut_header = struct.unpack_from(">II", data, desc)
-        self.height, self.width, fmt, data_off = struct.unpack_from(
-            ">HHII", data, tex_header)
+        self.height, self.width, fmt, data_off = struct.unpack_from(">HHII", data, tex_header)
         self.rgba = _decode(data[data_off:], fmt, self.width, self.height)
 
     def alpha(self, u, v):
@@ -180,18 +184,15 @@ class Tpl:
         a10 = i[(y0 * w + x1) * 4 + 3]
         a01 = i[(y1 * w + x0) * 4 + 3]
         a11 = i[(y1 * w + x1) * 4 + 3]
-        return (a00 * (1 - fx) + a10 * fx) * (1 - fy) + \
-               (a01 * (1 - fx) + a11 * fx) * fy
+        return (a00 * (1 - fx) + a10 * fx) * (1 - fy) + (a01 * (1 - fx) + a11 * fx) * fy
 
 
 def _write_png(path, width, height, rgba):
-    raw = b"".join(b"\x00" + bytes(rgba[y * width * 4:(y + 1) * width * 4])
-                   for y in range(height))
+    raw = b"".join(b"\x00" + bytes(rgba[y * width * 4 : (y + 1) * width * 4]) for y in range(height))
 
     def chunk(kind, body):
         payload = kind + body
-        return struct.pack(">I", len(body)) + payload + \
-            struct.pack(">I", zlib.crc32(payload) & 0xFFFFFFFF)
+        return struct.pack(">I", len(body)) + payload + struct.pack(">I", zlib.crc32(payload) & 0xFFFFFFFF)
 
     png = b"\x89PNG\r\n\x1a\n"
     png += chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0))
@@ -202,8 +203,8 @@ def _write_png(path, width, height, rgba):
 
 # --- the icon itself ---------------------------------------------------------
 
-BASE_W, BASE_H = 1024, 768          # 8x the 128x96 icon
-LAYOUT_W, LAYOUT_H = 170.0, 96.0    # icon.brlyt
+BASE_W, BASE_H = 1024, 768  # 8x the 128x96 icon
+LAYOUT_W, LAYOUT_H = 170.0, 96.0  # icon.brlyt
 SX = BASE_W / LAYOUT_W
 SY = BASE_H / LAYOUT_H
 CX, CY = BASE_W / 2, BASE_H / 2
@@ -261,12 +262,9 @@ def render_base(map_tpl, stripe_tpl, logo_tpl):
             continue
         for x in range(left, right + 1):
             tx = x / (BASE_W - 1)
-            r = _lerp(_lerp(PLATE_TL[0], PLATE_TR[0], tx),
-                      _lerp(PLATE_BL[0], PLATE_BR[0], tx), ty)
-            g = _lerp(_lerp(PLATE_TL[1], PLATE_TR[1], tx),
-                      _lerp(PLATE_BL[1], PLATE_BR[1], tx), ty)
-            b = _lerp(_lerp(PLATE_TL[2], PLATE_TR[2], tx),
-                      _lerp(PLATE_BL[2], PLATE_BR[2], tx), ty)
+            r = _lerp(_lerp(PLATE_TL[0], PLATE_TR[0], tx), _lerp(PLATE_BL[0], PLATE_BR[0], tx), ty)
+            g = _lerp(_lerp(PLATE_TL[1], PLATE_TR[1], tx), _lerp(PLATE_BL[1], PLATE_BR[1], tx), ty)
+            b = _lerp(_lerp(PLATE_TL[2], PLATE_TR[2], tx), _lerp(PLATE_BL[2], PLATE_BR[2], tx), ty)
             o = (y * BASE_W + x) * 4
             img[o] = int(r + 0.5)
             img[o + 1] = int(g + 0.5)
@@ -373,7 +371,7 @@ def square_image(art, aw, ah, size):
     for y in range(ah):
         src = (y * aw) * 4
         dst = ((y0 + y) * size + (size - aw) // 2) * 4
-        out[dst:dst + aw * 4] = art[src:src + aw * 4]
+        out[dst : dst + aw * 4] = art[src : src + aw * 4]
     return out
 
 
@@ -398,11 +396,16 @@ def write_ico(path, images):
                 pixels[d + 1] = rgba[o + 1]
                 pixels[d + 2] = rgba[o]
                 pixels[d + 3] = a
-        bmp = struct.pack("<IiiHHIIiiII", 40, size, size * 2, 1, 32, 0,
-                          len(pixels) + len(mask), 0, 0, 0, 0) + pixels + mask
-        entries.append(struct.pack("<BBBBHHII", 0 if size == 256 else size,
-                                   0 if size == 256 else size, 0, 0, 1, 32,
-                                   len(bmp), offset))
+        bmp = (
+            struct.pack("<IiiHHIIiiII", 40, size, size * 2, 1, 32, 0, len(pixels) + len(mask), 0, 0, 0, 0)
+            + pixels
+            + mask
+        )
+        entries.append(
+            struct.pack(
+                "<BBBBHHII", 0 if size == 256 else size, 0 if size == 256 else size, 0, 0, 1, 32, len(bmp), offset
+            )
+        )
         payloads.append(bmp)
         offset += len(bmp)
     Path(path).write_bytes(header + b"".join(entries) + b"".join(payloads))
@@ -411,10 +414,8 @@ def write_ico(path, images):
 def main():
     repo = Path(__file__).resolve().parent.parent
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--tpl-dir", type=Path,
-                        default=repo / "pc" / "resources" / "icon")
-    parser.add_argument("--out-dir", type=Path,
-                        default=repo / "pc" / "resources")
+    parser.add_argument("--tpl-dir", type=Path, default=repo / "pc" / "resources" / "icon")
+    parser.add_argument("--out-dir", type=Path, default=repo / "pc" / "resources")
     args = parser.parse_args()
 
     map_tpl = Tpl(args.tpl_dir / "icon_map_eurasia2.tpl")
@@ -436,8 +437,7 @@ def main():
 
     _write_png(args.out_dir / "newschannel.png", 256, 192, preview)
     write_ico(args.out_dir / "newschannel.ico", images)
-    print("wrote %s and %s" % (args.out_dir / "newschannel.ico",
-                               args.out_dir / "newschannel.png"))
+    print("wrote %s and %s" % (args.out_dir / "newschannel.ico", args.out_dir / "newschannel.png"))
 
 
 if __name__ == "__main__":
