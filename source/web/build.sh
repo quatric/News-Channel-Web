@@ -31,6 +31,12 @@ if [ -z "$NEWS_WAD" ] && [ -z "$FORECAST_WAD" ]; then
     exit 2
 fi
 
+# The news program includes tables that only the Wii build generates from the USA disc's DOL.
+if [ -n "$NEWS_WAD" ] && [ ! -f "$SOURCE/news/build/HAGE/include/news/GlobeDotAngles.inc" ]; then
+    echo "missing source/news/build/HAGE/include: run the Wii build once first (see source/web/README.md, Build)" >&2
+    exit 1
+fi
+
 # A failed earlier run leaves its files here, and step 4 copies everything it finds: start clean.
 rm -rf "$BUILD"
 

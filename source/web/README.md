@@ -17,6 +17,17 @@ on a worker thread. It is built for phones and tablets as well as desktops.
 Requirements: Emscripten (`emcmake`), CMake 3.24+, Ninja, and Python 3 with
 `libWiiPy` (`pip install libWiiPy`; set `PYTHON` to the interpreter that has it).
 
+The News Channel also needs tables that the Wii build extracts from the game's
+program. Once, in `source/news/`, with the USA channel
+(`News Channel (USA) (v7) (Channel).wad`; see `docs/pc_port.md`, section 3):
+
+```sh
+python3 tools/extract_wad.py --contents "News Channel (USA) (v7) (Channel).wad"
+python3 configure.py && ninja    # creates build/HAGE/include
+```
+
+Then, from the repository root:
+
 ```sh
 PYTHON=python3 source/web/build.sh \
   --news "News Channel (PAL) (WiiLink).wad" \

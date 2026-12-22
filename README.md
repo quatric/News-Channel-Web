@@ -19,6 +19,8 @@ Hosted (for testing): https://news.quatricsoftware.com/
 
 Needs Emscripten, CMake 3.24+, Ninja, and Python 3 with `libWiiPy`.
 
+Run the Wii build once first; see **Build** in `source/web/README.md`.
+
 ```sh
 source/web/build.sh --news "News Channel (PAL) (WiiLink).wad" --out build-web
 python3 source/web/serve.py build-web 8080        # then open http://localhost:8080/newschannel.html
