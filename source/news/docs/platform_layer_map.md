@@ -35,55 +35,55 @@ Anything matched there can be reused directly.
 
 | Range | Size | Library | Build date (version string) | Best reference | Drop-in % (best ref) |
 | --- | --- | --- | --- | --- | --- |
-| `0x80051D4C–0x80052D5C` | 0x1010 | RSO (`RSOLink.c`, **done**) | — | smg `RVL_SDK/rso/RSOLink.c` | 80% |
+| `0x80051D4C–0x80052D5C` | 0x1010 | RSO (`RSOLink.c`, **done**) | - | smg `RVL_SDK/rso/RSOLink.c` | 80% |
 | `0x80052D5C–0x80053274` | 0x518 | CNT (`cnt.c`, **done**) | May 10 2007 | ogws / fc | 29% (ogws), sizes 100% fc |
-| `0x80053274–0x800750DC` | 0x21E68 | VF (PrFILE2 + `d_*`, `nand_drv`, `sd_drv`) | — | **ogws** | **done** (all files Matching since wave 7) |
+| `0x80053274–0x800750DC` | 0x21E68 | VF (PrFILE2 + `d_*`, `nand_drv`, `sd_drv`) | - | **ogws** | **done** (all files Matching since wave 7) |
 | `0x800750DC–0x800767C8` | 0x16EC | SO + NCD | Jun 28 2007 (both), REX 2.0.4.0 | mkw `rvl/so/soCommon.c` | ~74% by size |
 | `0x800767C8–0x8007FE28` | 0x9660 | NWC24 | Jun 28 2007 | smg (Dec 2007) + ogws + fc | **done** (14/15 Matching) |
 
 | `0x80074AE0–0x800767C8` | 0x1CE8 | SO + NCD + NET (task 3: 5/7 files Matching) | Jun 28 2007 (both), REX 2.0.4.0 | mkw `rvl/so/soCommon.c` | 100% (SO) |
 | `0x800767C8–0x8007FE28` | 0x9660 | NWC24 | Jun 28 2007 | smg (Dec 2007) + ogws | 50% / 39% |
-| `0x8007FE28–0x8008A0A4` | 0xA27C | TMCC JPEG decoder (`TMCCJPEGDecInit`, `TMCCJPEGDecodeRGB565`, `TMCCJPEGDecSetResolution`; Task 5) | — | none (no public source) | see "TMCC JPEG decoder" below |
-| `0x8008A0A4–0x8008AA44` | 0x9A0 | ARC (`arc.c`, **done**) | — | **smg** | 100% |
+| `0x8007FE28–0x8008A0A4` | 0xA27C | TMCC JPEG decoder (`TMCCJPEGDecInit`, `TMCCJPEGDecodeRGB565`, `TMCCJPEGDecSetResolution`; Task 5) | - | none (no public source) | see "TMCC JPEG decoder" below |
+| `0x8008A0A4–0x8008AA44` | 0x9A0 | ARC (`arc.c`, **done**) | - | **smg** | 100% |
 | `0x8008AA44–0x80096D2C` | 0xC2E8 | HBM core (`homebutton::*`, task 6 **done**: 6/6 Matching) | HBM May 16 2007 (0x4199_60726) | **ogws `homebuttonMiniLib`** (May 7 2007, same revision); tp `homebuttonLib` for the sound API | ogws: 70–100% per file before porting; tp: Base 22% |
-| `0x80096D2C–0x8009D694` | 0x6968 | VC manual viewer `vcmv` (Opera WWW front end; Task 7), **not** an HBM sound engine | — | none | see "VC manual viewer" below |
-| `0x8009D694–0x800BA03C` | 0x1C9A8 | nw4r::ef | — | ogws | ~50% |
-| `0x800BA03C–0x800CE740` | 0x14704 | nw4r::g3d | — | **ogws** | **done** (36/36 Matching) |
-| `0x800CE740–0x800E84D8` | 0x19D98 | nw4r::snd (old, `Channel`-based) | — | ogws | ~40–60% per file |
-| `0x800E84D8–0x800F02A8` | 0x7DD0 | nw4r::ut | — | **tp `nw4hbm/ut`** + ogws | **done** (17/18 Matching; ArchiveFontBase 99.87%) |
-| `0x800F02A8–0x800F0B58` | 0x8B0 | nw4r::math | — | tp `nw4hbm/math` / smg / ogws | **done** (3/3 Matching) |
-| `0x800F0B58–0x800FB9EC` | 0xAE94 | nw4r::lyt | — | **tp `nw4hbm/lyt`** | 13/14 files matching (Task 15) |
-| `0x800FB9EC–0x800FBB58` | 0x16C | BASE (`PPCArch.c`) | — | ogws/smg | 97% |
+| `0x80096D2C–0x8009D694` | 0x6968 | VC manual viewer `vcmv` (Opera WWW front end; Task 7), **not** an HBM sound engine | - | none | see "VC manual viewer" below |
+| `0x8009D694–0x800BA03C` | 0x1C9A8 | nw4r::ef | - | ogws | ~50% |
+| `0x800BA03C–0x800CE740` | 0x14704 | nw4r::g3d | - | **ogws** | **done** (36/36 Matching) |
+| `0x800CE740–0x800E84D8` | 0x19D98 | nw4r::snd (old, `Channel`-based) | - | ogws | ~40–60% per file |
+| `0x800E84D8–0x800F02A8` | 0x7DD0 | nw4r::ut | - | **tp `nw4hbm/ut`** + ogws | **done** (17/18 Matching; ArchiveFontBase 99.87%) |
+| `0x800F02A8–0x800F0B58` | 0x8B0 | nw4r::math | - | tp `nw4hbm/math` / smg / ogws | **done** (3/3 Matching) |
+| `0x800F0B58–0x800FB9EC` | 0xAE94 | nw4r::lyt | - | **tp `nw4hbm/lyt`** | 13/14 files matching (Task 15) |
+| `0x800FB9EC–0x800FBB58` | 0x16C | BASE (`PPCArch.c`) | - | ogws/smg | 97% |
 | `0x800FBB58–0x80109434` | 0xD8DC | OS (+ `__ppc_eabi_init` at `0x80109380`) | Jun 28 2007 | smg / ogws | 90% / 88% |
 | `0x80109434–0x8010B188` | 0x1D54 | EXI | Jun 6 2007 | ogws/smg | 65% |
 | `0x8010B188–0x8010C270` | 0x10E8 | SI | May 8 2007 | smg | 96% |
-| `0x8010C270–0x8010C358` | 0xE8 | DB | — | ogws/smg | 100% |
+| `0x8010C270–0x8010C358` | 0xE8 | DB | - | ogws/smg | 100% |
 | `0x8010C358–0x80110DBC` | 0x4A64 | VI (`vi.c`, `i2c.c`, `vi3in1.c`) | Jun 6 2007 | smg | 86% |
-| `0x80110DBC–0x80112208` | 0x144C | MTX | — | ogws | 91% |
+| `0x80110DBC–0x80112208` | 0x144C | MTX | - | ogws | 91% |
 | `0x80112208–0x8011B478` | 0x9270 | GX | May 8 2007 | **ogws** | 97% |
 | `0x8011B120–0x801239C8` | 0x88A8 | DVD | Jun 21 2007 | smg | 100% (**done**) |
 | `0x801239C8–0x80123F2C` | 0x564 | AI | May 8 2007 | smg | 100% (**done**) |
 | `0x80123F2C–0x80127930` | 0x3A04 | AX | May 8 2007 | **ogws** | 97% (**done**) |
-| `0x80127930–0x80128994` | 0x1064 | AXFX | — | smg | 65% (**done**) |
-| `0x80128994–0x80129DA4` | 0x1410 | MEM (incl. `mem_unitHeap`) | — | **smg** | 100% (**done**) |
-| `0x80129DA4–0x8012AA20` | 0xC7C | CX (`CXStreamingUncompression`, `CXUncompression`) | — | none (TwlSDK `MI`) | (**done**, 98%/100%) |
+| `0x80127930–0x80128994` | 0x1064 | AXFX | - | smg | 65% (**done**) |
+| `0x80128994–0x80129DA4` | 0x1410 | MEM (incl. `mem_unitHeap`) | - | **smg** | 100% (**done**) |
+| `0x80129DA4–0x8012AA20` | 0xC7C | CX (`CXStreamingUncompression`, `CXUncompression`) | - | none (TwlSDK `MI`) | (**done**, 98%/100%) |
 | `0x8012AA20–0x8012B540` | 0xB20 | DSP | May 8 2007 | ogws | 98% (**done**) |
 | `0x8012B540–0x8012E488` | 0x2F48 | NAND | May 8 2007 | smg | 71% |
 | `0x8012E488–0x80130ACC` | 0x2644 | SC | May 8 2007 | **smg** | 99.8% |
-| `0x80130ACC–0x801314E4` | 0xA18 | ESP | — | smg | 100% |
-| `0x801314E4–0x80133608` | 0x2124 | IPC | — | smg | 99.6% |
-| `0x80133608–0x80134BDC` | 0x15D4 | FS | — | smg | 89% |
-| `0x80134BDC–0x80134C38` | 0x5C | PAD | — | ogws/smg | 100% |
+| `0x80130ACC–0x801314E4` | 0xA18 | ESP | - | smg | 100% |
+| `0x801314E4–0x80133608` | 0x2124 | IPC | - | smg | 99.6% |
+| `0x80133608–0x80134BDC` | 0x15D4 | FS | - | smg | 89% |
+| `0x80134BDC–0x80134C38` | 0x5C | PAD | - | ogws/smg | 100% |
 | `0x80134C38–0x80142930` | 0xDCF8 | WPAD (**done**, task 22) | Jun 28 2007 | smg | 100% |
 | `0x80142930–0x8014590C` | 0x2FDC | KPAD (**done**, task 23) | Jun 28 2007 | smg (Jun 2008) | 100% |
-| `0x8014590C–0x80145C7C` | 0x370 | EUART (**done**, task 23) | — | smg | 100% |
-| `0x80145C7C–0x80146DA8` | 0x112C | USB (**done**, task 23) | — | smg | 100% |
-| `0x80146DA8–0x8014BCF0` | 0x4F48 | WUD (**done**, task 23) | — | smg | 100% |
-| `0x8014BCF0–0x80179290` | 0x2D5A0 | BTE (Broadcom stack) | — | smg (also tp, ss, mkw) | spot checks 77–100% |
-| `0x80179290–0x801794A4` | 0x214 | TPL (**done**, task 23) | — | smg | 100% |
-| `0x801794A4–0x80179F64` | 0xAC0 | NdevExi2AD (`DebuggerDriver.c`, `exi2.c`) (**done**, task 23) | — | ogws/forecast | 100% |
-| `0x80179F64–0x80179F80` | 0x1C | `strlen` (Runtime `__mem.c`) | — | — | — |
-| `0x8018C7C0–0x80191F00` | 0x5740 | MetroTRK | — | ogws | 28 files, all size-identical (another agent) |
+| `0x8014590C–0x80145C7C` | 0x370 | EUART (**done**, task 23) | - | smg | 100% |
+| `0x80145C7C–0x80146DA8` | 0x112C | USB (**done**, task 23) | - | smg | 100% |
+| `0x80146DA8–0x8014BCF0` | 0x4F48 | WUD (**done**, task 23) | - | smg | 100% |
+| `0x8014BCF0–0x80179290` | 0x2D5A0 | BTE (Broadcom stack) | - | smg (also tp, ss, mkw) | spot checks 77–100% |
+| `0x80179290–0x801794A4` | 0x214 | TPL (**done**, task 23) | - | smg | 100% |
+| `0x801794A4–0x80179F64` | 0xAC0 | NdevExi2AD (`DebuggerDriver.c`, `exi2.c`) (**done**, task 23) | - | ogws/forecast | 100% |
+| `0x80179F64–0x80179F80` | 0x1C | `strlen` (Runtime `__mem.c`) | - | - | - |
+| `0x8018C7C0–0x80191F00` | 0x5740 | MetroTRK | - | ogws | 28 files, all size-identical (another agent) |
 
 HBM's `.data` starts at `0x801CB670` and the SDK `.data` at `0x801CFEA0` (OS).
 Platform `.rodata` follows game `.rodata` (`0x80192498`–`0x801AEB40`).
@@ -130,10 +130,10 @@ Exact ends from `.ctors`/`__sinit` are marked †.
   | `NWC24StdApi.c` | `0x800767C8–0x8007732C` | `.data 0x801CB190` (vsprintf jump table) | Petari; `Mail_memset`/`Mail_memcpy` from ogws (loops, not `NETMemSet`) |
   | `NWC24FileApi.c` | `0x8007732C–0x800789B0` | `.data 0x801CB218`, `.sdata 0x80356D58`, `.sbss 0x80357850` | Petari + `NWC24CreateVF` |
   | `NWC24Config.c` | `0x800789B0–0x80078EFC` | `.data 0x801CB248`, `.sdata 0x80356D70`, `.sbss 0x80357860` | Petari + `NWC24GetIdCreationStage` |
-  | `NWC24Utils.c` | `0x80078EFC–0x80078FEC` | — | Petari (all dead) + 2 new helpers |
+  | `NWC24Utils.c` | `0x80078EFC–0x80078FEC` | - | Petari (all dead) + 2 new helpers |
   | `NWC24Manage.c` | `0x80078FEC–0x80079998` | `.data 0x801CB2B0` (version string, `NWC24Check` jump table), `.sdata 0x80356D80`, `.sbss 0x80357868` | **Forecast** (matching there; `NWC24Check`, `AnalyzeScdErrors`, `AnalyzeErrorCode`) |
   | `NWC24MBoxCtrl.c` | `0x80079998–0x8007A54C` | `.data 0x801CB3C0`, `.sdata 0x80356D88`, `.sbss 0x80357880` | Petari (drop-in) |
-  | `NWC24Mime.c` | `0x8007A54C–0x8007A82C` | — | Petari (`NWC24InitBase64Table` only) |
+  | `NWC24Mime.c` | `0x8007A54C–0x8007A82C` | - | Petari (`NWC24InitBase64Table` only) |
   | `NWC24Schedule.c` | `0x8007A82C–0x8007B430` | `.data 0x801CB468`, `.bss 0x802AFC20`, `.sdata 0x80356D98`, `.sbss 0x80357888` | Petari + 8 new functions |
   | `NWC24DateParser.c` | `0x8007B430–0x8007BA20` | `.rodata 0x801AACC8` | Petari |
   | `NWC24FriendList.c` / `NWC24SecretFList.c` | `0x8007BA20` / `0x8007BB3C` | `.data 0x801CB4E0`/`0x801CB500`, `.sdata 0x80356DA0`/`0x80356DA8` | Petari |
@@ -178,7 +178,7 @@ Exact ends from `.ctors`/`__sinit` are marked †.
   - **NET** (RevoEX): `nettime.c` (ogws), `netcrc.c` (`NETCalcCRC32`, nibble table at `.rodata 0x801AAC88`; 97.86%, `crc`/byte registers swapped, every loop form tried), `neterror.c` (`NETiGetConnectionTypeFromConfigList`, `NETGetStartupErrorCode`, static `GetStartupErrorCode`, "Unknown SOStartup Error"), `NETVersion.c` (`NETGetRexPPCVersionPrintable`, unreferenced but kept: `#pragma force_active on`). In MKW these sit in the same order except that `NETCalcCRC32` moved after `NETMemSet`. `neterror.c` needs `-inline noauto`: with `-inline auto` `NETiGetConnectionTypeFromConfigList` gets inlined into `NETGetStartupErrorCode`, while MKW and our DOL keep the call.
   - Names given outside the range: `NWC24iStartupSocket`/`NWC24iCleanupSocket`/`NWC24iLockSocket`/`NWC24iUnlockSocket` (`0x8007AD18`–`0x8007AD48`), `NWC24iGetUniversalTime` (`0x8007BC58`), `NWC24iEpochSecondsToDate` (`0x8007B430`), `NWC24iDateToOSCalendarTime` (`0x8007B56C`).
 
-### TMCC JPEG decoder (`0x8007FE28–0x8008A0A4`) — Task 5
+### TMCC JPEG decoder (`0x8007FE28–0x8008A0A4`) - Task 5
 
 - **Identification.** A baseline (sequential, Huffman) JPEG decoder. The game's error strings name its API: `TMCCJPEGDecInit() failed(%d).`, `TMCCJPEGDecSetResolution() failed(%d).`, `TMCCJPEGDecodeRGB565() failed(%d).` (the API is called from `JPEGDecoder::Decode` at `0x8004E794` in `news/Resource.cpp`, next to the `JPEGDecoder` ctor/dtor at `0x8004E748`/`0x8004E754` that `NewsArticle.cpp` uses). No source, SDK header or other decomp of TMCC JPEG was found, so everything is written from the disassembly and all internal names (`jpgd*`, `JPEGDecContext` …) are guesses.
 - **What it does.** Parses SOI/DQT/DHT/SOF0/SOS/DRI/APPn/COM, builds 256-entry Huffman lookup tables plus slow-path code tables, decodes one MCU at a time into 8×8 blocks with an AAN-style integer IDCT (`181/256 = √2`, constants 98/334/139), and writes each MCU straight into a GX texture layout: I8 tiles for Y/Cb/Cr planes (`YUV` output, format 2), RGB565 tiles (format 0) or RGBA8 tiles (format 1, AR/GB halves). Supported sampling: 4:1:1, 4:2:2, 4:2:0, 4:4:4 and grayscale, selected through the 2-D tables `jpgdSampTableH/V[5][4]` and `jpgdSampComps[5]`. `TMCCJPEGDecSetResolution` picks a 1/1, 1/2, 1/4 or 1/8 scale: scaled IDCTs (4×4, 2×2, 1×1) and a coefficient decoder that skips coefficients past `coefLimit`. Restart markers are handled, with resynchronisation on corrupt data (`jpgdResync`).
@@ -245,7 +245,7 @@ Findings:
 - `createSound` needed `void* pStrmBuffer;` declared before the size locals for its register allocation.
 - `0x80096D2C–0x8009D694` was planned as "HBM sound" (Task 7). It is the VC manual viewer, a client of the HBM C API (`HBMPlaySound`, `HBMUpdateSoundArchivePlayer`, `HBMSetSoundVolume`, `HBMStopSound`); see the next section.
 
-### VC manual viewer `vcmv` (`0x80096D2C–0x8009D694`) — Task 7
+### VC manual viewer `vcmv` (`0x80096D2C–0x8009D694`) - Task 7
 
 The range planned as "HBM sound" is the **VC manual viewer** ("vcmv"; the name comes from the `OSPanic("vcmv_main.cpp", …)` calls and the static module path `c:\\vcmv\\vcmvtest.bin\\VcmvTestN.elf`): an HTML manual browser built on Opera's WWW library, the same library family the Internet Channel uses. The News Channel runs it from its HOME Menu (`HomeMenu` in `src/news/main.cpp` calls the `VCMV*` API). There is no public source; everything was written from the disassembly. Lib `vcmv` in `configure.py`, sources in `src/vcmv/`, shared header `include/vcmv/vcmv.h`. All names except the `VCMV*`/`WWW*` imports, SDK names and DOL strings are guesses.
 
@@ -376,7 +376,7 @@ Animation-resource files (`res/g3d_resanm*`, `g3d_anm*`) are mostly dead-strippe
 This is an older snd than Wii Sports' (`Channel`-based, older `AxVoice` without `AxVoiceParamBlock`).
 Anchors (ogws order): `snd_AxManager 0x800CE740`, `snd_AxfxImpl 0x800D19F0` (100%), `snd_Bank 0x800D1B60`, `snd_BankFile 0x800D1D84` (94%), `snd_BasicPlayer 0x800D218C`, `snd_BasicSound 0x800D22D4–0x800D335C`†, `snd_Channel 0x800D335C`, `snd_DvdSoundArchive 0x800D44EC` (82%), `snd_EnvGenerator 0x800D4C38`, `snd_ExternalSoundPlayer 0x800D4EBC`, `snd_FrameHeap 0x800D4F9C`, `snd_InstancePool 0x800D5B1C`, `snd_Lfo 0x800D5BC0` (85%), `snd_MemorySoundArchive 0x800D5DC8` (92%), `snd_MidiSeqPlayer ≈0x800D61FC`, `snd_MmlParser ≈0x800D6F88`, `snd_MmlSeqTrack 0x800D710C`, `snd_MmlSeqTrackAllocator 0x800D71CC`, `snd_RemoteSpeaker 0x800D7494`, `snd_RemoteSpeakerManager 0x800D7B50`, `snd_SeqFile ≈0x800D7D8C`, `snd_SeqPlayer` ends `0x800D8BC8`†, `snd_SeqSound` ends `0x800D902C`†, `snd_SeqSoundHandle 0x800D902C`, `snd_SeqTrack 0x800D916C`, `snd_SoundArchive 0x800DA150` (89%), `snd_SoundArchiveFile 0x800DA738`, `snd_SoundArchiveLoader 0x800DB4E8` (94%), `snd_SoundArchivePlayer 0x800DC00C`, `snd_SoundHandle 0x800DE7B0`, `snd_SoundHeap 0x800DE84C`, `snd_StrmChannel 0x800E0198` (99%), `snd_StrmFile 0x800E03B8`, `snd_StrmPlayer` ends `0x800E23E0`†, `snd_StrmSound` ends `0x800E274C`†, then `StrmSoundHandle`/`Task*`/`Util`/`WaveFile`, a file ending `0x800E6E7C`† (`WavePlayer`?), `snd_WaveSound` ends `0x800E71C8`†, `snd_WaveSoundHandle 0x800E71C8`, `snd_WsdFile 0x800E7200` (93%), a file ending `0x800E7BD4`† (`WsdPlayer`?), and the rest to `0x800E84D8`.
 
-### nw4r::ut / math (`0x800E84D8–0x800F0B58`) — Task 14
+### nw4r::ut / math (`0x800E84D8–0x800F0B58`) - Task 14
 
 #### snd part 1 (Task 11, **done**): `0x800CE740–0x800D5DB0`, 17/17 Matching
 
@@ -396,10 +396,10 @@ Lib `nw4r_snd`, GC/3.0a5.2, `cflags_nw4r` (plain NW4R flags; no math/Color defin
 | `snd_DisposeCallbackManager.cpp` | `0x800D40E4–0x800D44EC` | `.bss 0x802D5A40–0x802D5A58`, `.sbss 0x80357C78` | locks added, `Dispose` static |
 | `snd_DvdSoundArchive.cpp` | `0x800D44EC–0x800D4B84` | `.data 0x801CDFF0–0x801CE078`, `.sbss 0x80357C80`, `.sbss2 0x8035A6A8` | ogws unchanged |
 | `snd_EnvGenerator.cpp` | `0x800D4B84–0x800D4EBC` | `.rodata 0x801AC9C8–0x801ACCC8`, `.sdata2 0x803599C0–0x803599F0` | older `Init`/`Reset`/`GetValue` |
-| `snd_ExternalSoundPlayer.cpp` | `0x800D4EBC–0x800D4F9C` | — | ogws |
-| `snd_FrameHeap.cpp` | `0x800D4F9C–0x800D5570` | — | ogws |
+| `snd_ExternalSoundPlayer.cpp` | `0x800D4EBC–0x800D4F9C` | - | ogws |
+| `snd_FrameHeap.cpp` | `0x800D4F9C–0x800D5570` | - | ogws |
 | `snd_FxReverbHi.cpp` | `0x800D5570–0x800D5958` | `.data 0x801CE078–0x801CE098`, `.rodata 0x801ACCC8`, `.sdata2 0x803599F0–0x80359A00` | ogws, no active check in `Shutdown` |
-| `snd_InstancePool.cpp` | `0x800D5958–0x800D5BC0` | — | ogws |
+| `snd_InstancePool.cpp` | `0x800D5958–0x800D5BC0` | - | ogws |
 | `snd_Lfo.cpp` | `0x800D5BC0–0x800D5DB0` | `.rodata 0x801ACCE0–0x801ACD08`, `.sdata2 0x80359A00–0x80359A30` | `GetSinIdx` inline |
 
 Findings (this snd is between TP's `nw4hbm` snd and Wii Sports'):
@@ -521,7 +521,7 @@ Findings:
 - **DVD names.** `fn_8011B478=DVDFastOpen`, `fn_8011B970=DVDReadAsyncPrio`, `fn_8012019C=DVDCancelAsync`, `fn_80120500=DVDCancel` (from DvdFileStream's calls). `DVDCancelAsync` and `DVD_PRIO_MEDIUM`/`DVD_RESULT_GOOD` are declared locally in `ut_DvdFileStream.cpp` because `dvd.h` belongs to the DVD task.
 - **Headers.** ut owns `include/nw4r/ut/` and `include/nw4r/math/`. Changed: `ut_Font.h` (real virtual signatures from ogws, `CharWidths`, `Glyph`), `ut_ResFont.h` (full ogws version), `ut_CharWriter.h`/`ut_TextWriterBase.h` (tp declarations, inline `VSNPrintf`/`StrLen`), `ut_TagProcessorBase.h` (`ProcessLinefeed`/`ProcessTab`), `ut_Rect.h` (`Normalize`), `ut_CharStrmReader.h` (`GetChar`/`StepStrm`), `ut_binaryFileFormat.h` (`NW4R_VERSION`, byte-order macros), `ut_RuntimeTypeInfo.h` (ogws `NW4R_UT_RTTI_*` macros), `math_arithmetic.h` (`CntBit1`). New: `ut_ResFontBase.h`, `ut_RomFont.h`, `ut_IOStream.h`, `ut_FileStream.h`, `ut_DvdFileStream.h`, `ut_DvdLockedFileStream.h`, `ut_ArchiveFontBase.h`, `ut_ArchiveFont.h`. Shared headers (additive): `os/OSFont.h` (RomFont's OS font API), `os/OSCache.h` (`LCLoadBlocks`), `wchar.h` (`vswprintf`). Game, lyt and g3d objects are unchanged.
 
-### nw4r::lyt (`0x800F0B58–0x800FB9EC`, tp `nw4hbm/lyt`) — Task 15
+### nw4r::lyt (`0x800F0B58–0x800FB9EC`, tp `nw4hbm/lyt`) - Task 15
 
 lyt starts at `0x800F0B58` (`LytInit`), not `0x800F0F50`: `math_types.cpp` ends at `0x800F0B58` (`.sdata2` pool restarts at `0x80359BE8`).
 Sources are in `src/nw4r/lyt/`, ported from tp `nw4hbm/lyt` (namespace `nw4hbm` → `nw4r`, asserts dropped).
@@ -624,7 +624,7 @@ All eight files in `0x8011B120–0x80123F2C` are split and `Matching` (libs `dvd
 | `DVD/dvd.c` | `0x8011BEB4–0x80120988` | `.data 0x801DF3B0`, `.bss 0x802F4500–0x802F91B0`, `.sdata 0x80357118`, `.sbss 0x80358018` | Petari (version string changed) |
 | `DVD/dvdqueue.c` | `0x80120988–0x80120BE0` | `.bss 0x802F91B0` | Petari |
 | `DVD/dvderror.c` | `0x80120BE0–0x801214E4` | `.data 0x801DF720`, `.bss 0x802F91E0`, `.sbss 0x803580B8` | Petari |
-| `DVD/dvdidutils.c` | `0x801214E4–0x801215D4` | — | Petari |
+| `DVD/dvdidutils.c` | `0x801214E4–0x801215D4` | - | Petari |
 | `DVD/dvdFatal.c` | `0x801215D4–0x80121710` | `.rodata 0x801AE488`, `.data 0x801DF750`, `.sbss 0x803580C8`, `.sdata2 0x80359EA8` | **Forecast** (one message table) |
 | `DVD/dvd_broadway.c` | `0x80121710–0x801239C8` | `.data 0x801DFC00`, `.bss 0x802F9440`, `.sdata 0x80357130`, `.sbss 0x803580D0` | Petari |
 | `AI/ai.c` | `0x801239C8–0x80123F2C` | `.data 0x801E0AC0`, `.sdata 0x80357140`, `.sbss 0x803580F8` | Petari + 2 functions |
@@ -699,8 +699,8 @@ All five files are Matching. The sources are Petari's (`src/RVL_SDK/wpad`), copi
 | `WPAD/WPAD.c` | `0x80134C38–0x8013C398` | `.rodata 0x801AE688–0x801AE6C8`, `.data 0x801E4330–0x801E4628`, `.bss 0x80318660–0x8031BD88`, `.sdata 0x803572E0–0x803572F0`, `.sbss 0x80358318–0x80358348`, `.sdata2 0x80359F30–0x80359F38` | Matching |
 | `WPAD/WPADHIDParser.c` | `0x8013C398–0x80141838` | `.data 0x801E4628–0x801E4BC8`, `.bss 0x8031BD88–0x8031BDF0`, `.sbss 0x80358348–0x80358360`, `.sdata2 0x80359F38–0x80359F98` | Matching (Petari unchanged) |
 | `WPAD/WPADEncrypt.c` | `0x80141838–0x801428E0` | `.data 0x801E4BC8–0x801E5EF0`, `.sbss 0x80358360–0x80358368` | Matching (Petari unchanged) |
-| `WPAD/WPADMem.c` | — | `.bss 0x8031BDF0–0x8031BE40` (`_wmb`) | Matching (Petari unchanged) |
-| `WPAD/debug_msg.c` | `0x801428E0–0x80142930` | — | Matching (`DEBUGPrint`, empty) |
+| `WPAD/WPADMem.c` | - | `.bss 0x8031BDF0–0x8031BE40` (`_wmb`) | Matching (Petari unchanged) |
+| `WPAD/debug_msg.c` | `0x801428E0–0x80142930` | - | Matching (`DEBUGPrint`, empty) |
 
 Findings:
 
@@ -810,10 +810,10 @@ All 10 files are Matching. Sources are Petari's (`src/RVL_SDK/{kpad,euart,usb,wu
 | `USB/usb.c` | `0x80145C7C–0x80146DA8` | `.data 0x801E5F48–0x801E65D8`, `.sdata 0x80357360–0x80357370`, `.sbss 0x80358398–0x803583A8` | Matching (Petari unchanged) |
 | `WUD/WUD.c` | `0x80146DA8–0x8014B6A4` | `.data 0x801E65D8–0x801E74D8`, `.bss 0x8031D320–0x8031F2C8`, `.sdata 0x80357370–0x80357378`, `.sbss 0x803583A8–0x803583C8`, `.sdata2 0x8035A008–0x8035A010` | Matching |
 | `WUD/WUDHidHost.c` | `0x8014B6A4–0x8014BCA0` | `.data 0x801E74D8–0x801E7758` | Matching (Petari unchanged) |
-| `WUD/debug_msg.c` | `0x8014BCA0–0x8014BCF0` | — | Matching |
+| `WUD/debug_msg.c` | `0x8014BCA0–0x8014BCF0` | - | Matching |
 | `TPL/TPL.c` | `0x80179290–0x801794A4` | `.data 0x801ECF20–0x801ECF50`, `.sdata 0x80357418–0x80357420`, `.sdata2 0x8035A068–0x8035A070` | Matching |
 | `NdevExi2AD/DebuggerDriver.c` | `0x801794A4–0x801797D8` | `.sdata 0x80357420–0x80357428`, `.sbss 0x80358400–0x80358418` | Matching (GC/3.0a3) |
-| `NdevExi2AD/exi2.c` | `0x801797D8–0x80179F64` | — | Matching |
+| `NdevExi2AD/exi2.c` | `0x801797D8–0x80179F64` | - | Matching |
 
 Findings:
 
@@ -834,7 +834,7 @@ Findings:
 - **NdevExi2AD.** `exi2_hw.h` (private to the library) maps ogws's `PI_HW_REGS`/`EXI_READ`/`OS_INTR_*` names to ours. `EXI_CHAN_PARAMS` is already in `exi.h`.
 - **Symbols renamed outside the range:** none. Inside the range, all KPAD/WUD/USB/TPL/NdevExi2AD functions got Petari/ogws names. KPAD's `.sbss`/`.sdata2`/`.bss` symbols were merged and renamed (`icenter_org`, `Vec2_0`, `kp_stick_clamp_cross`, `kp_dist_vv1`, `kp_err_dist_min`, `core1GInit`, `fs1GInit`, `inside_kpads`, `kp_fs_rot`).
 
-### MSL / Runtime leftovers (`0x80179F64–0x8018C7C0`) — Task 27
+### MSL / Runtime leftovers (`0x80179F64–0x8018C7C0`) - Task 27
 
 All of `.text` in the runtime/MSL range is now split. Forecast's `src/MSL_C` is matching source for the same MSL build. Its `extab`/`extabindex` addresses are the same as ours, and the other sections are at constant offsets (`.rodata` +0x171A0, `.data` +0x16F40, `.sdata` +0x26AE0, `.sdata2` +0x26F20).
 
@@ -847,7 +847,7 @@ All of `.text` in the runtime/MSL range is now split. Forecast's `src/MSL_C` is 
 | `signal.c` | `0x80181FC0–0x80182070` | Matching | Forecast |
 | `strtold.c` | `0x8018261C–0x80183A10` | Matching | Forecast |
 | `time.c` | `0x80184620–0x80185F48` | NonMatching (98.94%) | written |
-| `wctype.c` (data only) | — | Matching | Forecast |
+| `wctype.c` (data only) | - | Matching | Forecast |
 | `wmem.c` | `0x80185F48–0x80185F78` | Matching | Forecast |
 | `wprintf.c` | `0x80185F78–0x801881BC` | Matching | Forecast |
 | `wchar_io.c` | `0x801882C4–0x80188348` | Matching | Forecast |
@@ -985,7 +985,7 @@ Known leftovers in the Petari tree (not included by anything, owned by the respe
 | 22 WPAD | `wpad.h` |
 | 23 KPAD/EUART/USB/WUD/TPL/NdevExi2AD | `kpad.h`, `euart.h`, `usb.h`, `wud.h`, `wud/`, `tpl.h` |
 | 24–26 BTE | `bte.h`, `bte/` (and BTE-private headers under `src/revolution/BTE/`) |
-| — | `card.h`, `thp.h`, `wenc.h`, `aralt.h`: not in our DOL |
+| - | `card.h`, `thp.h`, `wenc.h`, `aralt.h`: not in our DOL |
 
 Smoke test: `DB/db.c`, `IPC/ipcMain.c` and `PAD/Pad.c` were copied from Petari with only include changes and match 100% (see the RVL SDK section above).
 
@@ -1002,7 +1002,7 @@ Difficulty: E = mostly drop-in, M = drop-in plus version fixes, H = little or no
 
 | # | Task | Range | Size | Reference | Diff. |
 | --- | --- | --- | --- | --- | --- |
-| 0 | Import SDK headers (Petari tree, lowercase), keep game matching (**done**, see "SDK headers") | — | — | smg | M |
+| 0 | Import SDK headers (Petari tree, lowercase), keep game matching (**done**, see "SDK headers") | - | - | smg | M |
 | 1 | VF part 1: `pf_*`, `pdm_*` (**done**) | `0x80053274–0x8006C5B4` | 103 KB | ogws (42/49 files exact) | E |
 | 2 | VF part 2: `d_vf*`, `d_hash/time/common`, `nand_drv`, `sd_drv` | `0x8006C5B4–0x800750DC` | 35 KB | ogws, smg | E |
 | 3 | RSO + CNT + ARC + SO/NCD | `0x80051D4C–0x80053274`, `0x8008A0A4–0x8008AA44`, `0x800750DC–0x800767C8` | 13 KB | smg, ogws/fc, mkw | E–M |
@@ -1035,7 +1035,7 @@ Difficulty: E = mostly drop-in, M = drop-in plus version fixes, H = little or no
 | 24 | BTE part 1: gki, hcisu, bte, bta (**done**, all Matching) | `0x8014BCF0–0x8015526C` | 38 KB | smg | E–M |
 | 25 | BTE part 2: btm, btu, gap, hci | `0x8015526C–0x80164534` | 61 KB | smg | E–M |
 | 26 | BTE part 3: hid, l2c, port/rfc, sdp (**done**, 23/23 Matching) | `0x80164534–0x80179290` | 85 KB | smg | E–M |
-| — | MetroTRK | `0x8018C7C0–0x80191F00` | 22 KB | ogws | E (other agent) |
+| - | MetroTRK | `0x8018C7C0–0x80191F00` | 22 KB | ogws | E (other agent) |
 | 27 | MSL/Runtime leftovers: `__mem`, qsort, rand, scanf, signal, strtold, time, wctype, wmem, wprintf, wchar_io (**done**, 10/11 Matching; `time.c` 98.94%) | `0x80179F64–0x8018C7C0` | 18 KB | Forecast `src/MSL_C` | E–M (time.c: H) |
 
 Suggested order: 0, then the easy, high-yield tasks 1, 2, 18, 20, 16, 15, 10, 21 and 24–26, then the M tasks, and 5–7 last.
